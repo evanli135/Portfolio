@@ -1,0 +1,142 @@
+/* Hero field (components/Field.tsx): machine code read up to its intent on the right, outbound calls on top.
+   Every moving part is an .an with its own --a keyframes; all share the rail's --dur and the packet's --dl, so
+   the stages stay in step. A lane alternates two packets, so each keyframe set covers two cycles: about half live, half idle. */
+@property --a { syntax: '*'; inherits: false; }
+
+.field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --line: color-mix(in srgb, var(--rule) 70%, transparent);
+  --lane: color-mix(in srgb, var(--rule) 60%, transparent);
+}
+.field .an {
+  animation-name: var(--a);
+  animation-duration: var(--dur);
+  animation-delay: var(--dl);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+.rail, .band, .lane, .pkw, .mv, .f { position: absolute; }
+.pkw { inset: 0; }
+
+/* Stage lines: each label names the form a packet takes once it crosses that line. */
+.band::after {
+  content: attr(data-t);
+  position: absolute;
+  font: 400 9px / 1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.band.x { top: 0; bottom: 0; left: calc(var(--f) * 100%); border-left: 1px solid var(--line); }
+.band.x::after { top: 0; right: 7px; }
+.band.y { left: 0; right: 0; bottom: calc(var(--f) * 100%); border-top: 1px solid var(--line); }
+.band.y::after { left: 0; bottom: 5px; }
+/* The rail's own end or the fence is the line for these. */
+.band[data-edge] { border: 0; }
+
+/* One packet in one form, a cell tall. */
+.f {
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  color: var(--muted);
+  font: 400 11px / 18px var(--mono);
+  letter-spacing: 0.02em;
+  white-space: pre;
+}
+.f::before { content: attr(data-t); }
+/* Inside the lens a packet drops its readable form and shows the machine's view: an address and its bytes. */
+.agent-layer .f::before { content: attr(data-mem); }
+
+/* ---- Inbound: fence -> right content edge (the hero pads by clamp(16px, 3vw, 40px)). Clipped, so packets enter
+   from the edge and admitted ones slide in under the fence. ---- */
+.rail.r { left: calc(100% + 2px); top: max(36%, var(--side, 0px)); /* --side: clears the tagline and shortcuts (Hero.tsx) */ bottom: 0; width: calc(100vw - 100% - 2px - 2 * clamp(16px, 3vw, 40px)); overflow: hidden; }
+.lane.r { left: 0; right: 0; height: 0; top: calc(44px + (100% - 64px) * var(--k)); }
+.lane.r::before { content: ''; position: absolute; left: 0; right: 0; top: 0; border-top: 1px dashed var(--lane); }
+.lane.r .mv { left: 0; top: 0; width: 100%; height: 0; --a: r-mv; }
+.lane.r [data-fate='deny'] .mv { --a: r-mv-deny; }
+.rail.r .f { left: 0; top: -10px; }
+.rail.r .f[data-s='0'] { --a: r-s0; }
+.rail.r .f[data-s='1'] { --a: r-s1; }
+.rail.r .f[data-s='2'] { color: var(--acc); --a: r-s2; }
+.rail.r .f[data-s='3'] { color: var(--ink); --a: r-s3; }
+.rail.r [data-fate='deny'] .f[data-s='3'] { --a: r-s3, r-deny; }
+
+/* Travel is linear over 0-40%, so the band at fraction f is crossed at 40 * (1 - f)%: asm 11.2, syscall 21.6, intent 32. */
+@keyframes r-mv {
+  0% { transform: translateX(100%); opacity: 1; }
+  55% { transform: translateX(-37.5%); opacity: 1; }
+  55.1%, 100% { transform: translateX(-37.5%); opacity: 0; }
+}
+@keyframes r-mv-deny {
+  0% { transform: translateX(100%); opacity: 1; }
+  40%, 47% { transform: translateX(0); opacity: 1; }
+  50%, 100% { transform: translateX(0); opacity: 0; }
+}
+@keyframes r-s0 { 0%, 10.8% { opacity: 1; } 11.6%, 100% { opacity: 0; } }
+@keyframes r-s1 { 0%, 10.8% { opacity: 0; } 11.6%, 21.2% { opacity: 1; } 22%, 100% { opacity: 0; } }
+@keyframes r-s2 { 0%, 21.2% { opacity: 0; } 22%, 31.6% { opacity: 1; } 32.4%, 100% { opacity: 0; } }
+@keyframes r-s3 { 0%, 31.6% { opacity: 0; } 32.4%, 100% { opacity: 1; } }
+@keyframes r-deny {
+  0%, 39.6% { color: var(--ink); border-color: var(--rule); }
+  40.4%, 100% { color: var(--hot); border-color: color-mix(in srgb, var(--hot) 60%, transparent); }
+}
+
+/* ---- Outbound: the sky between the fence and the top of the hero (it pads 18px top, clamp(20px, 4vh, 40px) bottom).
+   Clipped top and bottom only, so allowed packets leave through the top. ---- */
+.rail.t { left: 0; right: 0; bottom: 100%; height: min(200px, calc(100svh - 100% - 18px - clamp(20px, 4vh, 40px))); clip-path: inset(0 -100vw); }
+.lane.t { top: 0; bottom: 0; width: 0; left: calc(26% + 62% * var(--k)); }
+.lane.t::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px dashed var(--lane); }
+.lane.t .mv { left: 0; bottom: 0; width: 0; height: 100%; --a: t-mv; }
+.lane.t [data-fate='deny'] .mv { --a: t-mv-deny; }
+.rail.t .f { left: 0; bottom: 4px; transform: translateX(-50%); }
+.rail.t .f[data-s='0'] { color: var(--ink); --a: t-s0; }
+.rail.t .f[data-s='1'] { color: var(--acc); --a: t-s1; }
+.rail.t .f[data-s='2'] { --a: t-s2; }
+.rail.t [data-fate='deny'] .f[data-s='0'] { --a: t-deny; }
+
+/* Checked at the fence over 0-10%, then linear to the top over 10-42%, so the band at f is crossed at 10 + 32f%:
+   syscall 21.5, wire 33. Stopped calls never leave the fence. */
+@keyframes t-mv {
+  0% { transform: translateY(0); opacity: 0; }
+  2.5%, 10% { transform: translateY(0); opacity: 1; }
+  42% { transform: translateY(-100%); opacity: 1; }
+  42.1%, 100% { transform: translateY(-100%); opacity: 0; }
+}
+@keyframes t-mv-deny { 0% { opacity: 0; } 2.5%, 32% { opacity: 1; } 36%, 100% { opacity: 0; } }
+@keyframes t-s0 { 0%, 21.1% { opacity: 1; } 21.9%, 100% { opacity: 0; } }
+@keyframes t-s1 { 0%, 21.1% { opacity: 0; } 21.9%, 32.6% { opacity: 1; } 33.4%, 100% { opacity: 0; } }
+@keyframes t-s2 { 0%, 32.6% { opacity: 0; } 33.4%, 100% { opacity: 1; } }
+@keyframes t-deny {
+  0%, 7.6% { color: var(--ink); border-color: var(--rule); }
+  8.4%, 100% { color: var(--hot); border-color: color-mix(in srgb, var(--hot) 60%, transparent); }
+}
+
+@media (max-width: 640px) {
+  .rail.r, .band, .lane.t:not([data-m='0']) { display: none; }
+  /* The tagline fills the sky, so one lane sits on the fence's edge and shows its stages in place. */
+  .rail.t { height: 40px; }
+  .lane.t { left: auto; right: 0; }
+  .lane.t::before { content: none; }
+  .lane.t .mv { --a: t-mv-m; }
+  .rail.t .f { left: auto; right: 0; transform: none; padding: 0 4px; height: 17px; font-size: 9.5px; line-height: 15px; }
+}
+@keyframes t-mv-m { 0% { opacity: 0; } 2.5%, 40% { opacity: 1; } 44%, 100% { opacity: 0; } }
+
+/* base.css switches animation off; here it stays, paused at each lane's --still, so one frame shows every stage. */
+@media (prefers-reduced-motion: reduce) {
+  .field .an {
+    animation-name: var(--a) !important;
+    animation-duration: var(--dur) !important;
+    animation-delay: var(--still) !important;
+    animation-timing-function: linear !important;
+    animation-iteration-count: 1 !important;
+    animation-fill-mode: both !important;
+    animation-play-state: paused !important;
+  }
+}

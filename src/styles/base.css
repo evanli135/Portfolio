@@ -1,0 +1,407 @@
+/* Every color is a token. Phosphor-green terminal on a blueprint grid. Light tokens stay for when LIGHT_MODE (layer.tsx) comes back. */
+:root {
+  --bg: #edf1f0;
+  --raise: #f7f9f8;
+  --ink: #0b1a1e;
+  --muted: #3c4a4d;
+  --rule: rgba(11, 26, 30, 0.16);
+  --acc: #08524c;
+  --acc-soft: rgba(8, 82, 76, 0.1);
+  --grain: 0.025;
+  /* Light mode draws the dark sky's colors, inverted, so the stars read on a light ground. */
+  --star-teal: #2dd4bf;
+  --sky: 0.9;
+  --sky-filter: invert(1);
+  --star-blue: #60a5fa;
+  --star-magenta: #d946ef;
+  --display: 'Big Shoulders Display', 'Arial Narrow', Impact, sans-serif;
+  /* UI chrome and labels: a CRT terminal face. Body text: a readable mono. */
+  --mono: 'Share Tech Mono', 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --term: 'VT323', 'Share Tech Mono', ui-monospace, monospace;
+  --sans: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --hot: #b45309;
+  --green: #08524c;
+  --cyan: #0e7490;
+  --violet: #6d28d9;
+  --pink: #be185d;
+  --yellow: #a16207;
+  --blue: #1d4ed8;
+  --grid-minor: rgba(11, 26, 30, 0.04);
+  --grid-major: rgba(11, 26, 30, 0.08);
+  --glow: none;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #010604;
+    --raise: #06140e;
+    --ink: #f2fff7;
+    --muted: #b0f0cc;
+    --rule: rgba(150, 255, 195, 0.36);
+    --acc: #3dff9a;
+    --acc-soft: rgba(61, 255, 154, 0.14);
+    --hot: #ffb547;
+    --green: #3dff9a;
+    --green: #3dff9a;
+  --cyan: #3de8ff;
+    --violet: #b98cff;
+    --pink: #ff5fb4;
+    --yellow: #ffe45c;
+  --blue: #6aa8ff;
+    --blue: #6aa8ff;
+    --grid-minor: rgba(61, 255, 154, 0.045);
+    --grid-major: rgba(61, 255, 154, 0.09);
+    --glow: 0 0 4px rgba(61, 255, 154, 0.22);
+    --grain: 0.05;
+      --sky: 0.55;
+    --sky-filter: none;
+    --star-teal: #3dff9a;
+    --star-blue: #b6ffd6;
+    --star-magenta: #d8ff8a;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #010604;
+  --raise: #06140e;
+  --ink: #f2fff7;
+  --muted: #b0f0cc;
+  --rule: rgba(150, 255, 195, 0.36);
+  --acc: #3dff9a;
+  --acc-soft: rgba(61, 255, 154, 0.14);
+  --hot: #ffb547;
+  --green: #3dff9a;
+  --cyan: #3de8ff;
+  --violet: #b98cff;
+  --pink: #ff5fb4;
+  --yellow: #ffe45c;
+  --blue: #6aa8ff;
+  --grid-minor: rgba(61, 255, 154, 0.045);
+  --grid-major: rgba(61, 255, 154, 0.09);
+  --glow: 0 0 4px rgba(61, 255, 154, 0.22);
+  --grain: 0.05;
+  --sky: 0.55;
+  --sky-filter: none;
+  --star-teal: #3dff9a;
+  --star-blue: #b6ffd6;
+  --star-magenta: #d8ff8a;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Blueprint: a fine grid with a major line every fifth cell, fixed so it never repaints on scroll. */
+html {
+  overflow-x: clip;
+  background:
+    linear-gradient(var(--grid-major) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(var(--grid-minor) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--bg);
+  background-attachment: fixed;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  color: var(--ink);
+  font: 400 0.9375rem/1.65 var(--sans);
+  text-shadow: var(--glow);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Grain: one static noise tile, fixed, never repainted on scroll. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root[data-theme='dark'] body::before { filter: invert(1); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) body::before { filter: invert(1); }
+}
+
+/* CRT: scanlines and a soft vignette over everything, never intercepting the pointer. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 3px, rgba(0, 0, 0, 0.07) 3px 4px),
+    radial-gradient(ellipse at center, transparent 65%, rgba(0, 0, 0, 0.3) 100%);
+}
+::selection { background: var(--acc); color: var(--bg); text-shadow: none; }
+
+/* Sky: fixed, behind everything, never repainted on scroll. */
+.sky { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; opacity: var(--sky); filter: var(--sky-filter); }
+.sky-teal { fill: var(--star-teal); }
+.sky-blue { fill: var(--star-blue); }
+.sky-magenta { fill: var(--star-magenta); }
+.sky .glow { filter: url(#sky-glow); }
+.sky-net { fill: none; stroke: var(--acc); stroke-width: 0.5; stroke-opacity: 0.16; vector-effect: non-scaling-stroke; }
+.sky-line { fill: none; stroke: var(--acc); stroke-width: 0.6; stroke-opacity: 0.14; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+.sky .tw { animation: twinkle ease-in-out infinite alternate; }
+@keyframes twinkle { to { opacity: 0.08; } }
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+a:hover { color: var(--acc); }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; border-radius: 1px; }
+
+.todo {
+  background: var(--acc-soft);
+  color: var(--ink);
+  font: 500 0.8em var(--mono);
+  padding: 0.05em 0.3em;
+}
+
+.post { max-width: 720px; margin: 0 auto; padding: 96px clamp(16px, 4vw, 48px); }
+.post h1 { font: 800 clamp(3rem, 11vw, 6rem) / 0.9 var(--display); text-transform: uppercase; margin: 24px 0 8px; }
+
+/* Corner */
+.corner {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* The links read as a row of icon keys on the panel. */
+.corner-links {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+}
+.corner-links a {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--rule);
+  color: var(--muted);
+  transition: border-color 0.12s, color 0.12s;
+}
+.corner-links a:hover, .corner-links a:focus-visible { border-color: var(--acc); color: var(--acc); }
+.corner-links svg { width: 16px; height: 16px; }
+.theme {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: var(--bg);
+  border: 0;
+  color: var(--ink);
+}
+.theme svg { width: 18px; height: 18px; }
+.ic-line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.ic-fill { fill: currentColor; }
+/* The name moves to the top left once the landing scrolls away. */
+.brand {
+  position: fixed;
+  top: 14px;
+  left: clamp(16px, 3vw, 40px);
+  z-index: 10;
+  padding: 4px 8px 3px;
+  border: 1px solid var(--acc);
+  background: var(--bg);
+  font: 400 1.5rem / 1 var(--term);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.brand.shown { opacity: 1; transform: none; pointer-events: auto; }
+.brand:hover { background: var(--acc); color: var(--bg); text-shadow: none; }
+.brand::before { content: '> '; color: var(--acc); }
+.brand:hover::before { color: var(--bg); }
+
+/* The lens is the cursor. */
+@media (pointer: fine) {
+  html[data-lens], html[data-lens] * { cursor: none !important; }
+}
+.lens {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  pointer-events: none;
+  --r: 60px;
+  /* The lens always draws in the agent layer's colors. */
+  --bg: #0c0702;
+  --ink: #ffd28a;
+  --acc: #ffb547;
+}
+.lens-svg {
+  position: absolute;
+  left: calc(var(--r) * -1);
+  top: calc(var(--r) * -1);
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  overflow: visible;
+}
+.lens-edge {
+  fill: none;
+  stroke: var(--acc);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 60s linear infinite;
+}
+.lens-tick, .lens-cross { fill: none; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+@keyframes spin { to { transform: rotate(1turn); } }
+.lens-hud {
+  position: absolute;
+  left: calc(var(--r) * 0.74);
+  top: calc(var(--r) * 0.74);
+  padding: 2px 6px;
+  background: var(--bg);
+  border: 1px solid var(--acc);
+  color: var(--ink);
+  font: 400 11px / 1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.lens-hud:empty { display: none; }
+.lens[data-flip] .lens-hud { left: auto; right: calc(var(--r) * 0.74); }
+
+/* The agent layer: the same page, re-skinned as an agent reads it, clipped to the lens. */
+.agent-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 15;
+  pointer-events: none;
+  clip-path: circle(0px at -500px -500px);
+  overflow-x: clip;
+  /* The agent's view is the amber phosphor to the page's green. */
+  --bg: #0c0702;
+  --raise: #160d03;
+  --ink: #ffd28a;
+  --muted: #b98a3e;
+  --rule: rgba(255, 210, 138, 0.2);
+  --acc: #3dff9a;
+  --acc-soft: rgba(61, 255, 154, 0.14);
+  --tok-a: rgba(255, 210, 138, 0.18);
+  --tok-b: rgba(255, 210, 138, 0.07);
+  --grid: rgba(255, 210, 138, 0.13);
+  --glow: 0 0 6px rgba(255, 181, 71, 0.4);
+  color: var(--ink);
+  background: var(--bg) radial-gradient(var(--grid) 1px, transparent 1.5px) 0 0 / 14px 14px;
+}
+.agent-layer .tok { border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.agent-layer .tok.a { background: var(--tok-a); }
+.agent-layer .tok.b { background: var(--tok-b); }
+.agent-layer :is(.hero h1, .dir-name, .ch-title) {
+  color: transparent;
+  -webkit-text-stroke: 1.25px var(--ink);
+}
+.agent-layer .dir[aria-selected='true'] .dir-name { color: var(--tok-a); }
+.agent-layer .portrait {
+  filter: grayscale(1) contrast(2.4) brightness(1.15);
+  -webkit-mask: radial-gradient(circle, #000 50%, transparent 56%) 0 0 / 5px 5px;
+  mask: radial-gradient(circle, #000 50%, transparent 56%) 0 0 / 5px 5px;
+}
+.agent-layer [data-prov]:not(.field, .fence, .portrait-wrap) { position: relative; }
+.agent-layer [data-prov] { outline: 1.5px solid var(--ink); outline-offset: 5px; }
+.agent-layer [data-prov='untrusted'] { outline-style: dashed; outline-color: var(--acc); }
+.agent-layer [data-prov='tool'] { outline-style: dotted; outline-color: var(--muted); }
+.agent-layer .fence { outline: none; }
+.agent-layer [data-prov]::after {
+  content: attr(data-prov-label);
+  position: absolute;
+  top: -12px;
+  left: 6px;
+  z-index: 3;
+  padding: 0 4px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 10px / 1.3 var(--mono);
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+  -webkit-text-stroke: 0;
+  white-space: nowrap;
+}
+.agent-layer [data-prov='untrusted']::after { color: var(--acc); }
+.agent-layer [data-prov='tool']::after { color: var(--muted); }
+.agent-layer .field::after { top: -14px; left: calc(100% + 16px); }
+.agent-layer .corner-links a::after { top: auto; bottom: -24px; left: auto; right: 0; }
+.agent-only {
+  position: absolute;
+  z-index: 4;
+  padding: 1px 6px;
+  background: var(--bg);
+  border: 1px dotted var(--ink);
+  color: var(--ink);
+  font: 500 10.5px / 1.4 var(--mono);
+  letter-spacing: 0;
+  text-transform: none;
+  -webkit-text-stroke: 0;
+  white-space: nowrap;
+}
+.facts { top: 96px; left: clamp(16px, 3vw, 40px); }
+.note-h1 { top: 14px; right: 16px; }
+.note-photo { left: 0; bottom: -26px; }
+.human-layer { overflow-x: clip; }
+.note-egg { left: var(--m); top: -26px; }
+
+
+@media (max-width: 640px) {
+  .corner { top: 8px; right: 8px; gap: 2px; }
+  .corner-links { gap: 2px; padding: 0; background: none; border: 0; }
+  .corner-links a { width: 32px; height: 32px; background: var(--bg); }
+  .theme { width: 32px; height: 32px; }
+  .lens { --r: 44px; }
+  .brand { top: 12px; left: 10px; font-size: 1.25rem; }
+  .lens .lens-hud, .lens[data-flip] .lens-hud { left: 50%; right: auto; top: calc(var(--r) + 8px); transform: translateX(-50%); }
+}
+
+/* Without motion the hero holds still at the moment of the stop. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .lens-edge { animation: none; }
+}
+
+/* Glyphs: shared drawing classes for every hand-made symbol (components/symbols). */
+.glyph { display: block; flex: none; overflow: visible; }
+.glyph .g-line { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.glyph .g-acc { fill: none; stroke: var(--acc); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.glyph .g-dim { fill: none; stroke: currentColor; stroke-width: 0.8; stroke-opacity: 0.4; stroke-dasharray: 1.5 2; vector-effect: non-scaling-stroke; }
+.glyph .g-fill { fill: currentColor; stroke: none; }
+.glyph .g-soft { fill: var(--acc-soft); stroke: none; }
+/* Isometric faces (symbols/iso.ts): top lit, sides darker, so a wireframe reads as a solid. */
+.glyph .g-face { fill: currentColor; fill-opacity: 0.1; stroke: currentColor; stroke-width: 1.1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.glyph .g-face.top { fill-opacity: 0.2; }
+.glyph .g-face.acc { fill: var(--acc); stroke: var(--acc); fill-opacity: 0.28; }
+.glyph text { font: 400 7px var(--mono); fill: currentColor; }
+
+/* One hue per section (and per skill group): it becomes that part's accent. Human layer only; the agent layer stays amber. */
+.human-layer [data-hue] { --acc-soft: color-mix(in srgb, var(--acc) 14%, transparent); }
+.human-layer [data-hue='green'] { --acc: var(--green); }
+.human-layer [data-hue='cyan'] { --acc: var(--cyan); }
+.human-layer [data-hue='violet'] { --acc: var(--violet); }
+.human-layer [data-hue='pink'] { --acc: var(--pink); }
+.human-layer [data-hue='yellow'] { --acc: var(--yellow); }
+.human-layer [data-hue='blue'] { --acc: var(--blue); }

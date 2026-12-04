@@ -1,30 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { site } from '../data';
 import { useLayer } from '../layer';
 import { AgentOnly, Text } from './Text';
+import { Field } from './Field';
+import { FnKeys, RegMarks, TitleBar } from './hero/Chrome';
+import { Shortcuts } from './hero/Shortcuts';
+import { useTyped } from './hero/typing';
 import portrait from '../assets/portrait.jpg';
-
-// A field of untrusted inputs. Every one of them stops at the boundary around the name.
-// Deterministic, so both layers draw the same field.
-const rand = (i: number) => ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1;
-const SHAPES = [[16, 16], [34, 12], [10, 10], [22, 22], [52, 12], [12, 28]];
-const lanes = (side: 'r' | 't', n: number) =>
-  Array.from({ length: n }, (_, i) => {
-    const k = i + (side === 't' ? 50 : 0);
-    const [w, h] = SHAPES[Math.floor(rand(k) * SHAPES.length)];
-    return {
-      key: `${side}${i}`,
-      side,
-      style: {
-        '--at': `${side === 't' ? 26 + ((i + 0.5) / n) * 74 : ((i + 0.5) / n) * 100}%`,
-        '--delay': `${-(rand(k + 7) * 8).toFixed(2)}s`,
-        '--dur': `${(3.6 + rand(k + 3) * 3.6).toFixed(2)}s`,
-        '--w': `${side === 't' ? h : w}px`,
-        '--h': `${side === 't' ? w : h}px`,
-      } as React.CSSProperties,
-    };
-  });
-const FIELD = [...lanes('r', 22), ...lanes('t', 14)];
 
 /** What an agent reading this page would tally. Counted from the human layer, never typed in. */
 function PageFacts() {
@@ -40,37 +22,98 @@ function PageFacts() {
   return <AgentOnly className="facts">{facts}</AgentOnly>;
 }
 
+/** The tagline as a line printed at a prompt. Its last phrase types, deletes, and cycles through his focus areas. */
+function Tagline() {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return (
+    <p className="line" data-prov="trusted" data-prov-label="the one line that explains itself">
+      <span className="line-head" aria-hidden="true">motd</span>
+      {still ? (
+        <span className="line-body">
+          <span className="prompt" aria-hidden="true">$</span>
+          <Text>{site.line}</Text>
+          <span className="cursor" aria-hidden="true" />
+        </span>
+      ) : (
+        <>
+          <span className="sr-only">{site.line}</span>
+          <Typing />
+        </>
+      )}
+    </p>
+  );
+}
+
+/** Ghosts of every full line hold the tallest wrap, so the hero never jumps as the phrase changes. */
+function Typing() {
+  const typed = useTyped();
+  return (
+    <span className="line-stack" aria-hidden="true">
+      {site.focus.map((f) => <span key={f} className="line-body line-ghost" data-t={`${site.lead} ${f}`} />)}
+      <span className="line-body">
+        <span className="prompt">$</span>
+        <Text>{site.lead}</Text>{' '}
+        <span className="typed"><Text>{typed}</Text></span>
+        <span className="cursor" />
+      </span>
+    </span>
+  );
+}
+
+function Screen() {
+  return (
+    <div className="screen">
+      <div className="name-wrap">
+        <h1>
+          <span>Evan</span>
+          <span>Li</span>
+        </h1>
+        <span className="portrait-wrap" data-prov="trusted" data-prov-label="first-party photo">
+          <img className="portrait" src={portrait} alt="Evan Li" width={640} height={640} />
+          <AgentOnly className="note-photo">640 × 640 · 1 face · no hidden text</AgentOnly>
+        </span>
+      </div>
+      <AgentOnly className="note-h1">h1 · 2 tokens · 1 of 1</AgentOnly>
+    </div>
+  );
+}
+
+/** Sets --side on the hero: how far below the fence's top the right column ends, so the inbound lanes start under it. */
+function useSideClearance() {
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const hero = ref.current, side = hero?.querySelector('.hero-side'), fence = hero?.querySelector('.fence');
+    if (!hero || !side || !fence) return;
+    const fit = () => hero.style.setProperty('--side', `${Math.round(side.getBoundingClientRect().bottom - fence.getBoundingClientRect().top + 16)}px`);
+    const ro = new ResizeObserver(fit);
+    ro.observe(side);
+    ro.observe(fence);
+    return () => ro.disconnect();
+  }, []);
+  return ref;
+}
+
 export function Hero() {
   const agent = useLayer() === 'agent';
+  const ref = useSideClearance();
 
   return (
-    <header className="hero">
+    <header className="hero" ref={ref}>
       {agent && <PageFacts />}
-      <p className="line" data-prov="trusted" data-prov-label="the one line that explains itself"><Text>{site.line}</Text></p>
+      <div className="hero-side">
+        <Tagline />
+        <Shortcuts />
+      </div>
       <div className="fence" data-prov="trusted" data-prov-label="enforcement point">
-        <div className="name-wrap">
-          <h1>
-            <span>Evan</span>
-            <span>Li</span>
-          </h1>
-          <span className="portrait-wrap" data-prov="trusted" data-prov-label="first-party photo">
-            <img className="portrait" src={portrait} alt="Evan Li" width={640} height={640} />
-            <AgentOnly className="note-photo">640 × 640 · 1 face · no hidden text</AgentOnly>
-          </span>
-        </div>
+        <TitleBar />
+        <Screen />
         <p className="hero-meta" data-prov="trusted" data-prov-label="where he's from">
           {site.meta.map((m) => <span key={m}><Text>{m}</Text></span>)}
         </p>
-        <AgentOnly className="note-h1">h1 · 2 tokens · 1 of 1</AgentOnly>
-        <AgentOnly className="note-egg"><Text>TODO(evan): something worth finding</Text></AgentOnly>
-        <div className="field" aria-hidden="true" data-prov="untrusted" data-prov-label="untrusted input, drawn and never written">
-          {FIELD.map((l) => (
-            <span key={l.key} className={`lane ${l.side}`} style={l.style}>
-              <span className="pkt" />
-              <span className="stop" />
-            </span>
-          ))}
-        </div>
+        <FnKeys />
+        <RegMarks />
+        {/* TODO(evan): add something worth finding for agents (.note-egg) */}
+        <Field />
       </div>
     </header>
   );

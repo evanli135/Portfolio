@@ -95,3 +95,7 @@ Diagrams are hand-built inline SVG with `role="img"`, `<title>`, `<desc>`. Flat,
 - 2026-10-27: Light mode draws the dark sky's colors inverted (filter: invert), at 90% strength, so the stars read on a light ground.
 - 2026-10-27: Work diagrams sit below their text (up to 920px wide), not beside it.
 - 2026-10-27: Skills uses the same compact list as Coursework (one row per group: name, then tools), replacing six full-size entries.
+- 2026-12-03: Evan's redirection, superseding the palette and "no hacker-terminal green / single accent" rules above: a retro Linux terminal on a blueprint grid, dark only (light mode kept in code), phosphor green base with high contrast.
+- 2026-12-03: Color is per section: each section and each skill group has its own hue (green, cyan, violet, yellow, pink) used as its accent. Amber stays reserved for denied traffic and the agent layer.
+- 2026-12-03: Section order is Work, Skills, Projects, Education, Writing. Skills tiles carry a part number, corner brackets, and the icon floating over a small isometric pad.
+- 2026-12-03: Résumé is a sixth section (blue), shown inline like Writing's PDFs; the "See my resume" shortcut opens it. The corner résumé icon still links straight to the PDF.

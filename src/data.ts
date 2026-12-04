@@ -1,5 +1,6 @@
 // All site content. Add a job, paper, course, or post here without touching components.
-// Anything Evan hasn't confirmed is a visible TODO(evan).
+// Anything Evan hasn't confirmed is a TODO(evan) comment next to it.
+import type { SymId } from './components/symbols/sections';
 
 export type Link = { label: string; href: string };
 
@@ -8,6 +9,8 @@ export type Segment = { text: string; phase?: string };
 
 export type Entry = {
   title: string;
+  file: string; // its name in the index tree; a trailing '/' makes it a directory
+  sym: SymId; // its symbol (components/symbols)
   org?: string;
   meta?: string; // dates · place
   diagram?: 'matrix' | 'ace' | 'vestmark' | 'keysight';
@@ -15,15 +18,22 @@ export type Entry = {
   code?: string;
   paper?: { venue: string; title: string; byline: string; href: string };
   rowsTitle?: string;
-  rows?: { tag?: string; name: string; detail: string }[]; // a compact list, like coursework
+  rows?: { tag?: string; name: string; detail: string; sym?: SymId }[]; // a compact list, like coursework
   links?: Link[];
+  tags?: string[]; // small mono chips under the text
+  pdf?: { src: string; title: string }; // shown inline in a viewer
 };
 
-export type Category = { id: string; label: string; entries: Entry[] };
+/** A section's accent; maps to a color token (styles/base.css, [data-hue]). */
+export type Hue = 'green' | 'cyan' | 'violet' | 'pink' | 'yellow' | 'blue';
+export type Category = { id: string; label: string; sym: SymId; hue: Hue; entries: Entry[] };
 
 export const site = {
   name: 'Evan Li',
-  line: 'Designing, shipping, and breaking agent guardrails.',
+  line: 'Systems Engineer and Researcher focusing on Agentic Harnessing, AI Security, and Low Level Computing',
+  // The tagline types out lead + one focus at a time; `line` is the still version (reduced motion, screen readers).
+  lead: 'Systems Engineer and Researcher focusing on',
+  focus: ['Agentic Harnessing', 'AI Security', 'Low Level Computing'],
   meta: ['From Westchester, NY', 'Based in Boston, MA', 'Incoming San Francisco, CA'],
   school: 'Northeastern CS, May 2027',
   url: 'https://evanli.org/',
@@ -31,8 +41,8 @@ export const site = {
 };
 
 export const links: Link[] = [
-  // TODO(evan): replace public/evan-li-resume.pdf with the final PDF (current file is the old résumé)
   { label: 'Résumé', href: '/evan-li-resume.pdf' },
+  { label: 'Scholar', href: 'https://evanli.org/scholar' },
   { label: 'GitHub', href: 'https://github.com/evanli135' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/evan-li-ff/' },
   { label: 'Email', href: `mailto:${site.email}` },
@@ -41,174 +51,241 @@ export const links: Link[] = [
 const t = (text: string, phase?: string): Segment => ({ text, phase });
 const p = (text: string): Segment[] => [t(text)];
 
-export const categories: Category[] = [
-  {
-    id: 'work',
-    label: 'Work',
-    entries: [
-      {
-        // TODO(evan): confirm title (old site said R&D Test Systems Engineer)
-        title: 'R&D Test Systems Engineer',
-        org: 'Keysight Technologies',
-        meta: 'Jun to Aug 2026',
-        diagram: 'keysight',
-        body: [
-          p('The way to know a firewall holds is to attack it.'),
-          [
-            t('Built '),
-            t('an agentic penetration testing service', 'plan'),
-            t(' that '),
-            t('runs SQL injection, prompt injection, and denial-of-service attacks', 'run'),
-            t(' against firewall devices, and '),
-            t('an MCP service that lets agents drive physical test chassis', 'mcp'),
-            t('.'),
-          ],
-          p('TODO(evan): the result, one sentence.'),
-        ],
-      },
-      {
-        // TODO(evan): confirm title (old site said Agentic Software Engineer)
-        title: 'Agentic Software Engineer',
-        org: 'Vestmark',
-        meta: 'Jan to Jun 2026',
-        diagram: 'vestmark',
-        body: [
-          p('Financial advisory agents propose portfolio changes and handle client data.'),
-          [
-            t('Built '),
-            t('human-in-the-loop approval gates for portfolio changes', 'approval'),
-            t(', '),
-            t('guardrails against sensitive data leaking out', 'check'),
-            t(', and the '),
-            t('memory, retrieval, persistence, and observability layers', 'execute'),
-            t(' under the agent pipelines.'),
-          ],
-          p('TODO(evan): the result, one sentence.'),
-        ],
-      },
-      {
-        title: 'Distributed Systems Security Researcher',
-        org: 'Northeastern Privacy & Security Lab',
-        meta: 'Jan to Jul 2025',
-        diagram: 'ace',
-        body: [
-          p('Apps installed into an LLM agent can hijack it, through a poisoned description while it plans or a poisoned output while it runs.'),
-          [
-            t('ACE '),
-            t('builds an abstract plan from the trusted user query alone', 'abstract'),
-            t(', '),
-            t('maps it onto installed apps and statically checks its information flow', 'concrete'),
-            t(', then '),
-            t('executes it with data and capability barriers between apps', 'execute'),
-            t('.'),
-          ],
-          p('It blocked every attack in the InjecAgent and Agent Security Bench benchmarks.'),
-        ],
-        paper: {
-          venue: 'NDSS 2026',
-          title: 'ACE: A Security Architecture for LLM-Integrated App Systems',
-          byline: 'Co-first author with Tushin Mallick and Evan Rose · with William Robertson, Alina Oprea, Cristina Nita-Rotaru',
-          href: 'https://arxiv.org/abs/2504.20984',
-        },
-      },
-      {
-        title: 'NLP Engineer',
-        org: 'Matrix Origin',
-        meta: 'Jul to Sep 2024',
-        diagram: 'matrix',
-        body: [
-          p('A model that turns a plain-English question into SQL is easy to demo and hard to trust.'),
-          [
-            t('Built '),
-            t('evaluation infrastructure', 'eval'),
-            t(' that runs '),
-            t('generated queries', 'sql'),
-            t(' against '),
-            t('live databases', 'db'),
-            t(' and scores them against expected results.'),
-          ],
-          p('Query accuracy up 40%.'),
-        ],
-      },
-    ],
-  },
-  {
-    id: 'projects',
-    label: 'Projects',
-    entries: [
-      {
-        title: 'Andal',
-        org: 'Embedded Event Store',
-        body: [p('An event store in C with columnar storage, a write-ahead log, crash recovery, inverted indices, and a Python C API. No server, no config.')],
-        code: 'pip install andal',
-        links: [{ label: 'GitHub', href: 'https://github.com/evanli135/Andal' }],
-      },
-      {
-        title: 'LoreBoard',
-        org: 'Agentic Text Editor',
-        body: [p('A writing app that uses an LLM to track characters (how they look, how they talk, who they know) so a story world stays consistent as it grows. Python, LangChain, Django, React.')],
-      },
-      {
-        title: 'Mario City',
-        org: 'Sustainability Exhibit',
-        body: [p('A miniature city of 3D-printed electronics on Arduino, run from a web frontend. Kids manage it and learn resource conservation by playing. C++, Arduino, JavaScript.')],
-        links: [{ label: 'GitHub', href: 'https://github.com/evanli135/Mario-City' }],
-      },
-    ],
-  },
-  {
-    id: 'education',
-    label: 'Education',
-    entries: [
-      {
-        title: 'Northeastern University',
-        org: 'B.S. in Computer Science, Concentration in Systems',
-        meta: '2023 to May 2027 · Boston, MA · GPA 3.83',
-        rowsTitle: 'Coursework',
-        rows: [
-          { tag: 'CS 7610', name: 'Foundations of Distributed Systems (Graduate)', detail: 'Raft, Paxos, leader election, failure detection, GFS, Spanner, Spark' },
-          { tag: 'CS 3650', name: 'Computer Systems', detail: 'x86 assembly, linkers, virtual memory, page tables, POSIX threads, race analysis' },
-          { tag: 'CY 2550', name: 'Foundations of Cybersecurity', detail: 'AES, RSA, signatures, SQL injection, XSS, CSRF, password cracking, scanning' },
-          { tag: 'CS 3000', name: 'Data Structures and Algorithms', detail: 'Divide and conquer, dynamic programming, greedy, graph algorithms' },
-          { tag: 'CS 3200', name: 'Introduction to Databases', detail: 'SQL, normalization, transactions, isolation, MongoDB' },
-          { tag: 'DS 3000', name: 'Foundations of Data Science', detail: 'Pandas, NumPy, Matplotlib, regression, classification' },
-          { tag: 'CS 3500', name: 'Object-Oriented Design', detail: 'Observer, Strategy, MVC, Factory in Java, JUnit, test-driven development' },
-          { tag: 'CS 4700', name: 'Network Fundamentals', detail: 'TCP/IP, congestion control, sockets, firewalls, NAT, DNS' },
-          { tag: 'CS 3800', name: 'Theory of Computation', detail: 'Automata, CFGs, Turing machines, P vs. NP' },
-          { tag: 'CS 3520', name: 'GUI Programming', detail: 'Event models, layout, state, rendering' },
-          { tag: 'CS 4610', name: 'Robotics Programming', detail: 'Kinematics, sensor fusion, PID, ROS' },
-        ],
-        // TODO(evan): confirm concentration wording and that the GPA is current
-      },
-    ],
-  },
-  {
-    id: 'skills',
-    label: 'Skills',
-    entries: [
-      {
-        title: '',
-        rows: [
-          { name: 'Languages', detail: 'Python, TypeScript, C, C++, Rust, Java, Ruby' },
-          { name: 'Agents', detail: 'LangChain, Mastra, MCP, AWS Bedrock, RAG' },
-          { name: 'Systems', detail: 'Distributed systems, operating systems, networks' },
-          { name: 'Infrastructure', detail: 'PostgreSQL, Redis, MongoDB, Docker, Kubernetes, AWS' },
-          { name: 'Observability', detail: 'OpenTelemetry, Grafana, Dynatrace, Wireshark' },
-          { name: 'Web', detail: 'React, Node.js, Django, FastAPI, Rails' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'otherwise',
-    label: 'Otherwise',
-    entries: [
-      {
-        title: 'Blades in Blue',
-        org: 'Novel in Progress',
-        body: [p('Fantasy and science fiction about war, technology, and what progress costs. Industrial empires, chivalric orders, and nomadic hunters, told from six points of view across enemy lines.')],
-        links: [{ label: 'Read an Excerpt (PDF)', href: '/blades-in-blue-excerpt.pdf' }],
-      },
-    ],
-  },
+const ACE_PAPER = {
+  venue: 'NDSS 2026',
+  title: 'ACE: A Security Architecture for LLM-Integrated App Systems',
+  byline: 'Co-first author with Tushin Mallick and Evan Rose · with William Robertson, Alina Oprea, Cristina Nita-Rotaru · 86+ citations',
+  href: 'https://arxiv.org/abs/2504.20984',
+};
+
+/** Floating shortcuts on the landing screen. `tab` opens a section below instead of following a link. */
+export type Shortcut = { label: string; file: string; hue: Hue; href?: string; tab?: string };
+export const shortcuts: Shortcut[] = [
+  { label: 'Read my paper', file: 'ace-ndss26.pdf', hue: 'pink', href: ACE_PAPER.href },
+  { label: 'See my resume', file: 'resume.pdf', hue: 'blue', tab: 'resume' },
+  { label: 'See my projects', file: 'projects/', hue: 'violet', tab: 'projects' },
 ];
+
+const work: Category = {
+  id: 'work',
+  label: 'Work',
+  sym: 'work',
+  hue: 'green',
+  entries: [
+    {
+      title: 'Software Engineer, R&D Networks',
+      file: 'keysight.log',
+      sym: 'chassis',
+      org: 'Keysight Technologies',
+      meta: 'Jun to Aug 2026 · Calabasas, CA',
+      diagram: 'keysight',
+      body: [
+        p('Network test chassis are physical, shared, and can flood a lab, so an agent driving them needs a guarded interface.'),
+        [
+          t('Engineered '),
+          t('a unified MCP orchestration layer across BreakingPoint and CyPerf', 'mcp'),
+          t(' with guarded chassis and port management, '),
+          t('context assembly and RAG pipelines', 'ctx'),
+          t(' for test orchestration, and '),
+          t('agentic workflows for test provisioning, firewall rules, bottleneck detection, and statistical and ML analysis', 'agent'),
+          t('.'),
+        ],
+        p('Benchmark accuracy up 41%.'),
+      ],
+    },
+    {
+      title: 'Software Engineer, Agentic Systems',
+      file: 'vestmark.log',
+      sym: 'ledger',
+      org: 'Vestmark',
+      meta: 'Jan to Jun 2026 · Cambridge, MA',
+      diagram: 'vestmark',
+      body: [
+        p('Financial services agents read outside news, keep working memory, and sit next to client data.'),
+        [
+          t('Implemented '),
+          t('news ingestion', 'ingest'),
+          t(', '),
+          t('guardrails', 'guard'),
+          t(', '),
+          t('working memory', 'memory'),
+          t(', and '),
+          t('telemetry', 'telemetry'),
+          t(' for the agent harness, and '),
+          t('restructured the TypeScript repository layer', 'repo'),
+          t(' with parallel, rewritten SQL queries.'),
+        ],
+        p('Found and fixed 12+ time-out, code leakage, and data race bugs in a penetration-test readiness review. Repository layer 150% faster.'),
+      ],
+    },
+    {
+      title: 'AI Security Researcher',
+      file: 'khoury-nds2.log',
+      sym: 'lattice',
+      org: 'Khoury Network and Distributed Systems Security Lab',
+      meta: 'Jan to Jun 2025 · Boston, MA',
+      diagram: 'ace',
+      body: [
+        p('Apps installed into an LLM agent can hijack it, through a poisoned description while it plans or a poisoned output while it runs.'),
+        p('Red-teamed IsolateGPT and found config poisoning and return-channel attacks that break its isolation guarantees.'),
+        [
+          t('ACE '),
+          t('builds an abstract plan from the trusted user query alone', 'abstract'),
+          t(', '),
+          t('maps it onto installed apps and statically checks it against lattice-based confidentiality policies', 'concrete'),
+          t(', then '),
+          t('executes it with data and capability barriers between apps', 'execute'),
+          t('. Built in Python, Docker, and LangChain.'),
+        ],
+        p('It blocked 100% of the evaluated prompt injections on InjecAgent.'),
+      ],
+      paper: ACE_PAPER,
+    },
+    {
+      title: 'NLP Engineer',
+      file: 'matrix-origin.log',
+      sym: 'query',
+      org: 'Matrix Origin',
+      meta: 'Jul to Sep 2024 · San Francisco, CA',
+      diagram: 'matrix',
+      body: [
+        p('A model that turns a plain-English question into SQL is easy to demo and hard to trust.'),
+        [
+          t('Built an NL-to-SQL pipeline: '),
+          t('few-shot prompting', 'fewshot'),
+          t(', '),
+          t('question decomposition', 'decompose'),
+          t(', and '),
+          t('refinement', 'refine'),
+          t(' against '),
+          t('production queries', 'db'),
+          t('.'),
+        ],
+        p('40% more accurate than a vanilla LLM on 1K+ production queries.'),
+      ],
+    },
+  ],
+};
+
+const projects: Category = {
+  id: 'projects',
+  label: 'Projects',
+  sym: 'projects',
+  hue: 'violet',
+  entries: [
+    {
+      title: 'Quelto',
+      file: 'quelto/',
+      sym: 'cube',
+      org: 'Agentic Game Engine',
+      body: [
+        p('A game engine from scratch in Rust and WebAssembly, with software rendering, deterministic physics, and behavioral contract enforcement.'),
+        p('An agentic compiler on top: a custom DSL, incremental code generation, and headless verification in TypeScript and Electron.'),
+      ],
+      tags: ['Rust', 'WASM', 'TypeScript', 'Electron'],
+      links: [{ label: 'quelto.io', href: 'https://quelto.io' }],
+    },
+    {
+      title: 'Andal',
+      file: 'andal/',
+      sym: 'columns',
+      org: 'Embedded Event Store',
+      body: [p('A columnar storage engine from scratch in C, with WAL recovery, immutable segments, partition pruning, and CPython bindings. No server, no config.')],
+      tags: ['C', 'CPython API', 'WAL'],
+      code: 'pip install andal',
+      links: [{ label: 'GitHub', href: 'https://github.com/evanli135/andal' }],
+    },
+    {
+      title: 'Tarbar',
+      file: 'tarbar/',
+      sym: 'hive',
+      org: 'Compromised Agent Honeypot',
+      body: [p('A tripwire service that seeds mock assets and tools, then quarantines and analyzes any agent that reaches for them.')],
+      tags: ['Honeypot', 'Quarantine', 'Attack analysis'],
+      links: [{ label: 'GitHub', href: 'https://github.com/evanli135/tarbar' }],
+    },
+  ],
+};
+
+const education: Category = {
+  id: 'education',
+  label: 'Education',
+  sym: 'education',
+  hue: 'yellow',
+  entries: [
+    {
+      title: 'Northeastern University',
+      file: 'northeastern.edu',
+      sym: 'campus',
+      org: 'B.S. in Computer Science, Systems Engineering Concentration',
+      meta: '2023 to May 2027 · Boston, MA · GPA 3.81',
+      body: [p('Leadership: Community Director of rev.')],
+      rowsTitle: 'Coursework',
+      rows: [
+        { tag: 'CS 7610', sym: 'consensus', name: 'Foundations of Distributed Systems (Graduate)', detail: 'Raft, Paxos, leader election, failure detection, GFS, Spanner, Spark' },
+        { tag: 'CS 3650', sym: 'memory', name: 'Computer Systems', detail: 'x86 assembly, linkers, virtual memory, page tables, POSIX threads, race analysis' },
+        { tag: 'CS 4700', sym: 'network', name: 'Network Fundamentals', detail: 'TCP/IP, congestion control, sockets, firewalls, NAT, DNS' },
+        { tag: 'CY 2550', sym: 'lock', name: 'Foundations of Cybersecurity', detail: 'AES, RSA, signatures, SQL injection, XSS, CSRF, password cracking, scanning' },
+        { tag: 'CS 3200', sym: 'database', name: 'Introduction to Databases', detail: 'SQL, normalization, transactions, isolation, MongoDB' },
+        { tag: 'DS 4400', sym: 'neural', name: 'Machine Learning', detail: 'Regression, classification, clustering, boosting, decision trees' },
+        { tag: 'CS 3000', sym: 'bintree', name: 'Data Structures and Algorithms', detail: 'Divide and conquer, dynamic programming, greedy, graph algorithms' },
+        { tag: 'DS 3000', sym: 'scatter', name: 'Foundations of Data Science', detail: 'Pandas, NumPy, Matplotlib, regression, classification' },
+        { tag: 'CS 3800', sym: 'automaton', name: 'Theory of Computation', detail: 'Automata, CFGs, Turing machines, P vs. NP' },
+        { tag: 'CS 3500', sym: 'classes', name: 'Object-Oriented Design', detail: 'Observer, Strategy, MVC, Factory in Java, JUnit, test-driven development' },
+      ],
+      // TODO(evan): résumé says "Network Systems"; confirm CS 4700 is the right course, and the rev description
+    },
+  ],
+};
+
+// The Skills tab renders its own panel (components/Skills.tsx) from skills-data.ts.
+const skills: Category = { id: 'skills', label: 'Skills', sym: 'skills', hue: 'cyan', entries: [] };
+
+const writing: Category = {
+  id: 'writing',
+  label: 'Writing',
+  sym: 'writing',
+  hue: 'pink',
+  entries: [
+    {
+      title: 'Blades in Blue',
+      file: 'blades-in-blue.pdf',
+      sym: 'blade',
+      org: 'Novel in Progress',
+      body: [p('Fantasy and science fiction about war, technology, and what progress costs. Industrial empires, chivalric orders, and nomadic hunters, told from six points of view across enemy lines.')],
+      tags: ['Fantasy', 'Science fiction', 'Six points of view'],
+      pdf: { src: '/blades-in-blue-excerpt.pdf', title: 'Blades in Blue, excerpt' },
+      links: [{ label: 'Open the excerpt in a new tab', href: '/blades-in-blue-excerpt.pdf' }],
+    },
+    {
+      title: 'ACE',
+      file: 'ace-ndss26.pdf',
+      sym: 'paper',
+      org: 'LLM Security Paper',
+      body: [p('A security architecture for LLM agents that install third-party apps. It plans from the trusted user query alone, enforces lattice-based confidentiality policies by statically checking the plan, and blocked 100% of the evaluated prompt injections on InjecAgent.')],
+      tags: ['NDSS 2026', 'Prompt injection', 'Information flow control'],
+      paper: ACE_PAPER,
+    },
+  ],
+};
+
+const RESUME_PDF = '/evan-li-resume.pdf';
+const resume: Category = {
+  id: 'resume',
+  label: 'Résumé',
+  sym: 'resume',
+  hue: 'blue',
+  entries: [
+    {
+      title: 'Résumé',
+      file: 'evan-li-resume.pdf',
+      sym: 'resume',
+      org: 'One page, PDF',
+      body: [p('Experience, research, projects, and skills on one page.')],
+      pdf: { src: RESUME_PDF, title: 'Evan Li, résumé' },
+      links: [{ label: 'Open the résumé in a new tab', href: RESUME_PDF }],
+    },
+  ],
+};
+
+export const categories: Category[] = [work, skills, projects, education, writing, resume];

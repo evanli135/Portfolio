@@ -5,7 +5,7 @@ import { NotFound } from './pages/NotFound';
 import { Corner } from './components/Corner';
 import { Lens } from './components/Lens';
 import { Sky } from './components/Sky';
-import { LayerCtx, SharedCtx, type Theme } from './layer';
+import { LIGHT_MODE, LayerCtx, SharedCtx, type Theme } from './layer';
 import { categories } from './data';
 
 const tabs = categories.map((c) => c.id);
@@ -15,6 +15,7 @@ const fromHash = () => {
 };
 
 function readTheme(): Theme {
+  if (!LIGHT_MODE) return 'dark';
   try {
     const t = localStorage.getItem('theme');
     if (t === 'light' || t === 'dark') return t;
@@ -44,6 +45,7 @@ export default function App() {
     const root = document.documentElement;
     if (theme === 'auto') root.removeAttribute('data-theme');
     else root.setAttribute('data-theme', theme);
+    if (!LIGHT_MODE) return;
     try {
       if (theme === 'auto') localStorage.removeItem('theme');
       else localStorage.setItem('theme', theme);

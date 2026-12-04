@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { LINES, STARS } from '../sky-data';
 
 // The real sky over Westchester, NY, right now: stars and constellation lines above
@@ -40,8 +40,35 @@ function useSiderealTime() {
   return lst;
 }
 
+// The net: every bright star links to its nearest few neighbours within reach, so the sky reads as a mesh of nodes.
+const NET_MAG = 3.9; // only stars brighter than this are nodes
+const NET_K = 3; // links per node
+const NET_REACH = 110; // longest link, in viewBox units
+
+function netPath(lst: number) {
+  const nodes = STARS.filter(([, , mag]) => mag < NET_MAG).map(([ra, dec]) => project(ra, dec, lst)).filter((p): p is [number, number] => !!p);
+  const seen = new Set<string>();
+  let d = '';
+  nodes.forEach((a, i) => {
+    const near = nodes
+      .map((b, j) => ({ j, dist: Math.hypot(a[0] - b[0], a[1] - b[1]) }))
+      .filter((n) => n.j !== i && n.dist <= NET_REACH)
+      .sort((x, y) => x.dist - y.dist)
+      .slice(0, NET_K);
+    for (const { j } of near) {
+      const key = i < j ? `${i}-${j}` : `${j}-${i}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const b = nodes[j];
+      d += `M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
+    }
+  });
+  return d;
+}
+
 export function Sky() {
   const lst = useSiderealTime();
+  const net = useMemo(() => netPath(lst), [lst]);
 
   const lines = LINES.map((seg) => {
     let d = '';
@@ -63,6 +90,7 @@ export function Sky() {
           <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
         </filter>
       </defs>
+      <path className="sky-net" d={net} />
       {lines.map((d, i) => <path key={i} className="sky-line" d={d} />)}
       {STARS.map(([ra, dec, mag, tone], i) => {
         const p = project(ra, dec, lst);

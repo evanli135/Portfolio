@@ -7,6 +7,8 @@ export const LayerCtx = createContext<Layer>('human');
 export const useLayer = () => useContext(LayerCtx);
 
 export type Theme = 'auto' | 'light' | 'dark';
+// Light theme is off for now: the page is always the dark terminal. Flip to bring back the toggle (also in index.html).
+export const LIGHT_MODE = false;
 
 export type Shared = {
   phase: string | null; // highlighted diagram phase (hover, else pinned)

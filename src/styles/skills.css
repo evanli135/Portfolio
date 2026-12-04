@@ -1,0 +1,96 @@
+/* Skills tab: per group, centered: a small isometric graphic, the title, then an even grid of square tool tiles. */
+.skills { container: sk / inline-size; display: grid; gap: clamp(64px, 7vw, 96px); padding: 24px 0 64px; }
+.sk-group { display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+/* Each group's hue (base.css [data-hue]) sets --acc for its graphic, title, tiles and logos. */
+.sk-art-wrap {
+  width: clamp(150px, 15vw, 196px);
+  color: color-mix(in srgb, var(--acc) 55%, var(--ink));
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--acc) 30%, transparent));
+}
+.sk-art { width: 100%; height: auto; }
+.sk-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  margin: 28px 0 0;
+  font: 700 clamp(1.125rem, 1.6vw, 1.375rem) / 1.1 var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--acc);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--acc) 40%, transparent);
+}
+/* The group's index, as a section number: decorative, so it lives in an attribute. */
+.sk-title::before { content: attr(data-ix); font: 400 0.625rem / 1 var(--mono); letter-spacing: 0.1em; color: var(--muted); text-shadow: none; }
+
+.sk-tools {
+  --tile: 112px;
+  display: grid;
+  grid-template-columns: repeat(var(--n), var(--tile));
+  justify-content: center;
+  gap: 12px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* A tile: blueprint corner brackets, a part number, the icon floating over an isometric pad, the name. */
+.sk-tool {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: var(--tile);
+  aspect-ratio: 1;
+  padding: 8px 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--acc) 34%, transparent);
+  background:
+    linear-gradient(var(--acc), var(--acc)) 0 0 / 8px 1px no-repeat,
+    linear-gradient(var(--acc), var(--acc)) 0 0 / 1px 8px no-repeat,
+    linear-gradient(var(--acc), var(--acc)) 100% 100% / 8px 1px no-repeat,
+    linear-gradient(var(--acc), var(--acc)) 100% 100% / 1px 8px no-repeat,
+    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--acc) 13%, transparent), transparent 70%),
+    var(--bg);
+  color: color-mix(in srgb, var(--acc) 70%, var(--ink));
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.sk-tool::before { content: attr(data-ix); position: absolute; top: 6px; left: 8px; font: 400 0.5625rem / 1 var(--mono); letter-spacing: 0.06em; color: var(--muted); }
+.sk-ico { position: relative; display: grid; place-items: start center; width: 64px; height: 58px; }
+.sk-pad { position: absolute; left: 4px; bottom: 0; width: 56px; height: auto; color: color-mix(in srgb, var(--acc) 45%, var(--ink)); }
+.sk-pad .sk-ring { stroke-dasharray: 2 2; }
+.sk-ico > :not(.sk-pad) { position: relative; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--acc) 45%, transparent)); }
+/* Two label lines always reserved, so icons line up across a row. */
+.sk-name { min-height: 2.7em; font: 400 0.625rem / 1.35 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink); }
+
+/* Solids paint the page ground under their faces so nearer parts hide farther ones. */
+.glyph .sk-bg { fill: var(--bg); stroke: none; }
+.glyph .sk-af { fill: var(--acc); stroke: none; }
+/* Official logos, retro-styled: drawn in the group's hue with faint scanlines (an alpha mask, so shapes stay exact). */
+.sk-logo {
+  display: block;
+  flex: none;
+  margin: 3px; /* same box as a glyph, so names line up */
+  fill: var(--acc);
+  mask: repeating-linear-gradient(to bottom, #000 0 1px, rgba(0, 0, 0, 0.6) 1px 2px);
+}
+@media (hover: hover) {
+  .sk-tool:hover { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc), 0 0 18px color-mix(in srgb, var(--acc) 30%, transparent); }
+  .sk-tool:hover .glyph .g-face.acc { fill-opacity: 0.45; }
+  .sk-tool:hover .sk-pad .sk-ring { stroke-dasharray: none; }
+}
+
+/* When a row can't hold every tool, split it into two even rows (8 -> 4+4, 6 -> 3+3, 5 -> 3+2). */
+@container sk (max-width: 983px) { .sk-tools[data-n='8'] { grid-template-columns: repeat(var(--half), var(--tile)); } }
+@container sk (max-width: 731px) { .sk-tools[data-n='6'] { grid-template-columns: repeat(var(--half), var(--tile)); } }
+@container sk (max-width: 607px) { .sk-tools[data-n='5'] { grid-template-columns: repeat(var(--half), var(--tile)); } }
+
+@media (max-width: 640px) {
+  .skills { gap: 64px; padding: 8px 0 40px; }
+  .sk-title { margin-top: 20px; }
+  /* Phones: three tiles a row, centered, so 8 -> 3+3+2. */
+  .sk-tools { --tile: min(100px, calc((100cqi - 16px) / 3)); display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  .sk-tool { gap: 6px; padding: 6px 4px 8px; }
+  .sk-ico { transform: scale(0.85); }
+  .sk-name { font-size: 0.5625rem; letter-spacing: 0.02em; }
+}
