@@ -5,7 +5,7 @@ import { bostonTime, uptime, useSecond, useViewport } from './live';
 import { useOpenTab } from './nav';
 
 // The window frame around the name: a title bar of live readouts, function keys, registration marks.
-const host = new URL(site.url).host;
+const host = new URL(site.url).host.replace(/^www\./, '');
 
 function WindowGlyph() {
   return (

@@ -112,7 +112,6 @@ export function Hero() {
         </p>
         <FnKeys />
         <RegMarks />
-        {/* TODO(evan): add something worth finding for agents (.note-egg) */}
         <Field />
       </div>
     </header>

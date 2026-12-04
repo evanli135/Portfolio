@@ -88,6 +88,7 @@ function PaperCard({ paper, tab }: { paper: NonNullable<Entry['paper']>; tab: nu
       <span className="paper-bar"><span>Publication</span>{arxiv && <span>arXiv {arxiv}</span>}</span>
       <span className="paper-venue">{paper.venue}</span>
       <span className="paper-title">{paper.title}</span>
+      {paper.note && <span className="paper-note">{paper.note}</span>}
       <span className="paper-by">{paper.byline}</span>
       <span className="paper-go">Read the paper ↗</span>
     </a>

@@ -16,7 +16,7 @@ export type Entry = {
   diagram?: 'matrix' | 'ace' | 'vestmark' | 'keysight';
   body?: Segment[][]; // paragraphs
   code?: string;
-  paper?: { venue: string; title: string; byline: string; href: string };
+  paper?: { venue: string; title: string; byline: string; note?: string; href: string };
   rowsTitle?: string;
   rows?: { tag?: string; name: string; detail: string; sym?: SymId }[]; // a compact list, like coursework
   links?: Link[];
@@ -36,13 +36,13 @@ export const site = {
   focus: ['Agentic Harnessing', 'AI Security', 'Low Level Computing'],
   meta: ['From Westchester, NY', 'Based in Boston, MA', 'Incoming San Francisco, CA'],
   school: 'Northeastern CS, May 2027',
-  url: 'https://evanli.org/',
+  url: 'https://www.evanli.org/',
   email: 'evanlie.737@gmail.com',
 };
 
 export const links: Link[] = [
   { label: 'Résumé', href: '/evan-li-resume.pdf' },
-  { label: 'Scholar', href: 'https://evanli.org/scholar' },
+  { label: 'Scholar', href: 'https://www.evanli.org/scholar' },
   { label: 'GitHub', href: 'https://github.com/evanli135' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/evan-li-ff/' },
   { label: 'Email', href: `mailto:${site.email}` },
@@ -54,7 +54,8 @@ const p = (text: string): Segment[] => [t(text)];
 const ACE_PAPER = {
   venue: 'NDSS 2026',
   title: 'ACE: A Security Architecture for LLM-Integrated App Systems',
-  byline: 'Co-first author with Tushin Mallick and Evan Rose · with William Robertson, Alina Oprea, Cristina Nita-Rotaru · 86+ citations',
+  byline: 'Co-first author with Tushin Mallick and Evan Rose · with William Robertson, Alina Oprea, Cristina Nita-Rotaru',
+  note: 'Top-4 security venue · 86+ citations',
   href: 'https://arxiv.org/abs/2504.20984',
 };
 

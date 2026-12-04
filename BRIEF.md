@@ -95,7 +95,10 @@ Diagrams are hand-built inline SVG with `role="img"`, `<title>`, `<desc>`. Flat,
 - 2026-10-27: Light mode draws the dark sky's colors inverted (filter: invert), at 90% strength, so the stars read on a light ground.
 - 2026-10-27: Work diagrams sit below their text (up to 920px wide), not beside it.
 - 2026-10-27: Skills uses the same compact list as Coursework (one row per group: name, then tools), replacing six full-size entries.
+- 2026-10-27: Evan's final résumé is in. From it: titles (Software Engineer, R&D Networks at Keysight; Software Engineer, Agentic AI at Vestmark; Agentic AI Security Researcher at the Khoury Network and Distributed Systems Security Lab, Jan to Jun 2025; NLP Engineering Intern at Matrix Origin), locations, results (Keysight MCP service +41% over the prior baseline on utility benchmarks; Vestmark API latency -67%), Systems Engineering Concentration, GPA 3.84, and the Skills list. No TODO(evan) remains; the empty easter-egg slot was removed.
+- 2026-10-27: Final résumé: GPA 3.81; the paper card adds "Top-4 security venue · 77+ citations" (confirmed accurate by Hannah); authorship stays co-first, matching the résumé.
 - 2026-12-03: Evan's redirection, superseding the palette and "no hacker-terminal green / single accent" rules above: a retro Linux terminal on a blueprint grid, dark only (light mode kept in code), phosphor green base with high contrast.
 - 2026-12-03: Color is per section: each section and each skill group has its own hue (green, cyan, violet, yellow, pink) used as its accent. Amber stays reserved for denied traffic and the agent layer.
 - 2026-12-03: Section order is Work, Skills, Projects, Education, Writing. Skills tiles carry a part number, corner brackets, and the icon floating over a small isometric pad.
 - 2026-12-03: Résumé is a sixth section (blue), shown inline like Writing's PDFs; the "See my resume" shortcut opens it. The corner résumé icon still links straight to the PDF.
+- 2026-12-03: Merged Hannah's final-résumé pass into the redesign. The newer résumé (Dec 3) wins where they differ: the paper card note reads "Top-4 security venue · 86+ citations".
