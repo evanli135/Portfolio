@@ -14,6 +14,8 @@ export type Entry = {
   org?: string;
   meta?: string; // dates · place
   diagram?: 'matrix' | 'ace' | 'vestmark' | 'keysight';
+  figure?: Figure; // a real look at a project: a screenshot, or code from its README
+  features?: Feature[]; // a project's feature bullets, each with its symbol
   body?: Segment[][]; // paragraphs
   code?: string;
   paper?: { venue: string; title: string; byline: string; note?: string; href: string };
@@ -23,6 +25,12 @@ export type Entry = {
   tags?: string[]; // small mono chips under the text
   pdf?: { src: string; title: string }; // shown inline in a viewer
 };
+
+/** A feature bullet. `phase` ties it to a phrase in the body, so hovering either lights both. */
+export type Feature = { sym: SymId; name: string; detail: string; phase?: string };
+export type Figure =
+  | { kind: 'image'; src: string; w: number; h: number; alt: string; caption: string }
+  | { kind: 'code'; file: string; code: string; caption: string };
 
 /** A section's accent; maps to a color token (styles/base.css, [data-hue]). */
 export type Hue = 'green' | 'cyan' | 'violet' | 'pink' | 'yellow' | 'blue';
@@ -179,9 +187,38 @@ const projects: Category = {
       file: 'quelto/',
       sym: 'cube',
       org: 'Agentic Game Engine',
+      figure: {
+        kind: 'image',
+        src: '/projects/quelto-editor.jpg',
+        w: 2000,
+        h: 1263,
+        alt: 'The Quelto editor: a pixel-art platformer stage in the center, the scene tree below it, the Player inspector and its Quelto Script on the right, and per-behavior ship statuses (off, outdated, not shipped) over the stage.',
+        caption: 'The editor: the stage running on the Rust kernel, the inspector and Quelto Script, and each behavior’s ship status.',
+      },
+      features: [
+        { sym: 'script', name: 'Quelto Script', detail: 'Developers declare rules, checkpoints and goals per behavior instead of writing game code.', phase: 'dsl' },
+        { sym: 'agent', name: 'Incremental codegen', detail: 'An orchestrator diffs contract hashes against a lockfile; only changed nodes get an agent, each isolated to its own node.', phase: 'codegen' },
+        { sym: 'gate', name: 'Headless verification', detail: 'cargo build, then every stage played headlessly. Compile errors and checkpoint breaks go back to the owning agent.', phase: 'verify' },
+        { sym: 'kernel', name: 'Rust kernel', detail: 'A fixed 60 Hz deterministic tick, AABB physics and a software renderer, built to WASM for the editor and native for headless runs.', phase: 'kernel' },
+        { sym: 'fence', name: 'Contract enforcement', detail: 'Behaviors are pure functions. The kernel enforces each contract’s reads, writes and emits; a fault drops only that delta.', phase: 'enforce' },
+      ],
       body: [
-        p('A game engine from scratch in Rust and WebAssembly, with software rendering, deterministic physics, and behavioral contract enforcement.'),
-        p('An agentic compiler on top: a custom DSL, incremental code generation, and headless verification in TypeScript and Electron.'),
+        [
+          t('A '),
+          t('game engine from scratch in Rust and WebAssembly', 'kernel'),
+          t(', with software rendering, deterministic physics, and '),
+          t('behavioral contract enforcement', 'enforce'),
+          t('.'),
+        ],
+        [
+          t('An agentic compiler on top: '),
+          t('a custom DSL', 'dsl'),
+          t(', '),
+          t('incremental code generation', 'codegen'),
+          t(', and '),
+          t('headless verification', 'verify'),
+          t(' in TypeScript and Electron.'),
+        ],
       ],
       tags: ['Rust', 'WASM', 'TypeScript', 'Electron'],
       links: [{ label: 'quelto.io', href: 'https://quelto.io' }],
@@ -191,7 +228,49 @@ const projects: Category = {
       file: 'andal/',
       sym: 'columns',
       org: 'Embedded Event Store',
-      body: [p('A columnar storage engine from scratch in C, with WAL recovery, immutable segments, partition pruning, and CPython bindings. No server, no config.')],
+      figure: {
+        kind: 'code',
+        file: 'quickstart.py',
+        code: `import andal
+
+# Open or create a store
+store = andal.EventStore("./data")
+
+# Track events (kwargs become properties)
+store.track("page_view", user_id=123, page="/pricing")
+store.track("click", user_id=123, button="signup")
+store.track("purchase", user_id=123, amount=99.99)
+
+# Query events
+results = store.filter(event_type="purchase", user_id=123)
+for event in results:
+    print(event["timestamp"], event["user_id"], event["properties"])
+
+store.close()`,
+        caption: 'The whole setup, from the README: open a path, track, query.',
+      },
+      features: [
+        { sym: 'columnar', name: 'Columnar blocks', detail: 'One array per field in memory: type, user, timestamp, properties. Flushes at 10K events, 4 MB, or 1 s.', phase: 'block' },
+        { sym: 'log', name: 'WAL recovery', detail: 'Every append is fdatasync’d to the write-ahead log before memory, and replayed on open after a crash.', phase: 'wal' },
+        { sym: 'segments', name: 'Immutable segments', detail: 'Flushed blocks become read-only files: dictionary-encoded types, delta + LEB128 timestamps, lazy-loaded per query.', phase: 'seg' },
+        { sym: 'prune', name: 'Partition pruning', detail: 'A sorted index of each segment’s time range; a query skips every segment it doesn’t overlap.', phase: 'part' },
+        { sym: 'binding', name: 'CPython bindings', detail: 'A C extension under andal.EventStore: track, filter, count_by, unique, funnel.', phase: 'py' },
+      ],
+      body: [
+        [
+          t('A '),
+          t('columnar storage engine', 'block'),
+          t(' from scratch in C, with '),
+          t('WAL recovery', 'wal'),
+          t(', '),
+          t('immutable segments', 'seg'),
+          t(', '),
+          t('partition pruning', 'part'),
+          t(', and '),
+          t('CPython bindings', 'py'),
+          t('. No server, no config.'),
+        ],
+      ],
       tags: ['C', 'CPython API', 'WAL'],
       code: 'pip install andal',
       links: [{ label: 'GitHub', href: 'https://github.com/evanli135/andal' }],

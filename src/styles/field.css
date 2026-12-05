@@ -19,7 +19,8 @@
   animation-fill-mode: both;
 }
 .rail, .band, .lane, .pkw, .mv, .f { position: absolute; }
-.pkw { inset: 0; }
+/* Background traffic, not the subject: packets sit back so the name box leads (lane lines keep their weight). */
+.pkw { inset: 0; opacity: 0.55; }
 
 /* Stage lines: each label names the form a packet takes once it crosses that line. */
 .band::after {
@@ -42,7 +43,7 @@
 .f {
   height: 20px;
   padding: 0 6px;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--line);
   background: var(--bg);
   color: var(--muted);
   font: 400 11px / 18px var(--mono);

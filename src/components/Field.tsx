@@ -75,8 +75,8 @@ function outPacket({ app, host }: { app: string; host: string }, k: number): Pkt
 }
 
 /* Timing. Each lane alternates two packets, so the keyframes in field.css cover two cycles. */
-const IN_CYCLE = 8;
-const OUT_CYCLE = 6;
+const IN_CYCLE = 13;
+const OUT_CYCLE = 10;
 // Fraction of the rail from the fence. field.css crosses inbound bands at 40 * (1 - f)%, outbound at 10 + 32f%.
 const IN_BANDS: Band[] = [{ f: 1, t: 'bytes' }, { f: 0.72, t: 'asm' }, { f: 0.46, t: 'syscall' }, { f: 0.2, t: 'intent' }];
 const OUT_BANDS: Band[] = [{ f: 0, t: 'intent' }, { f: 0.36, t: 'syscall' }, { f: 0.72, t: 'wire' }];

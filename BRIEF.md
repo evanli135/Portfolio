@@ -102,3 +102,4 @@ Diagrams are hand-built inline SVG with `role="img"`, `<title>`, `<desc>`. Flat,
 - 2026-12-03: Section order is Work, Skills, Projects, Education, Writing. Skills tiles carry a part number, corner brackets, and the icon floating over a small isometric pad.
 - 2026-12-03: Résumé is a sixth section (blue), shown inline like Writing's PDFs; the "See my resume" shortcut opens it. The corner résumé icon still links straight to the PDF.
 - 2026-12-03: Merged Hannah's final-résumé pass into the redesign. The newer résumé (Dec 3) wins where they differ: the paper card note reads "Top-4 security venue · 86+ citations".
+- 2026-12-04: Projects show a real look at the project instead of a diagram: Quelto's editor screenshot, Andal's Quick Start code from its README. Feature bullets each carry an isometric symbol and light up with the phrase in the text that names them. Quelto's code lives in the private Akimbo repo, which is not linked.

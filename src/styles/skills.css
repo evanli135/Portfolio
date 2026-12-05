@@ -2,12 +2,45 @@
 .skills { container: sk / inline-size; display: grid; gap: clamp(64px, 7vw, 96px); padding: 24px 0 64px; }
 .sk-group { display: flex; flex-direction: column; align-items: center; text-align: center; }
 
-/* Each group's hue (base.css [data-hue]) sets --acc for its graphic, title, tiles and logos. */
+/* Each group's hue (base.css [data-hue]) sets --acc for its graphic, title, tiles and logos.
+   The graphic is a hologram: lit in the hue, a wide bloom, faint scanlines, a projector pad glowing under it. */
 .sk-art-wrap {
-  width: clamp(150px, 15vw, 196px);
-  color: color-mix(in srgb, var(--acc) 55%, var(--ink));
-  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--acc) 30%, transparent));
+  position: relative;
+  width: clamp(260px, 30vw, 400px);
+  color: color-mix(in srgb, var(--acc) 82%, var(--ink));
+  filter:
+    drop-shadow(0 0 1.5px color-mix(in srgb, var(--acc) 90%, transparent))
+    drop-shadow(0 0 12px color-mix(in srgb, var(--acc) 55%, transparent))
+    drop-shadow(0 0 34px color-mix(in srgb, var(--acc) 30%, transparent));
 }
+.sk-art-wrap::before {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -6%;
+  height: 22%;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--acc) 26%, transparent), transparent 68%);
+}
+.sk-art {
+  mask: repeating-linear-gradient(to bottom, #000 0 2px, rgba(0, 0, 0, 0.72) 2px 3px);
+  animation: sk-holo 7s ease-in-out infinite;
+}
+@keyframes sk-holo { 50% { opacity: 0.88; } }
+.sk-art .g-line, .sk-art .g-acc { stroke-width: 1.25; }
+.sk-art .g-dim { stroke-opacity: 0.55; }
+.sk-art .g-face { fill-opacity: 0.12; }
+.sk-art .g-face.top { fill-opacity: 0.22; }
+.sk-art .g-face.acc { fill-opacity: 0.36; }
+.sk-art .g-face.acc.top { fill-opacity: 0.5; }
+/* Fiber cables: body (hides what's behind), sheath glow, two strands, a pulse of light running core to tool. */
+.sk-fiber path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.sk-fiber .fb-body { stroke: var(--bg); stroke-width: 7; }
+.sk-fiber .fb-sheath { stroke: var(--acc); stroke-width: 6; stroke-opacity: 0.22; }
+.sk-fiber .fb-strand { stroke: var(--acc); stroke-width: 1; stroke-opacity: 0.85; }
+.sk-fiber .fb-pulse { stroke: var(--ink); stroke-width: 2.2; stroke-dasharray: 6 94; animation: fb-run 3.2s linear infinite; }
+@keyframes fb-run { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 .sk-art { width: 100%; height: auto; }
 .sk-title {
   display: flex;
@@ -43,7 +76,7 @@
   gap: 8px;
   width: var(--tile);
   aspect-ratio: 1;
-  padding: 8px 6px 10px;
+  padding: 0;
   border: 1px solid color-mix(in srgb, var(--acc) 34%, transparent);
   background:
     linear-gradient(var(--acc), var(--acc)) 0 0 / 8px 1px no-repeat,
@@ -55,6 +88,24 @@
   color: color-mix(in srgb, var(--acc) 70%, var(--ink));
   transition: border-color 0.15s, box-shadow 0.15s;
 }
+/* The whole tile is the button; the tile keeps the frame and the part number. */
+.sk-hit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 8px 6px 10px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.sk-hit:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+.sk-tool.on { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc), 0 0 22px color-mix(in srgb, var(--acc) 40%, transparent); }
 .sk-tool::before { content: attr(data-ix); position: absolute; top: 6px; left: 8px; font: 400 0.5625rem / 1 var(--mono); letter-spacing: 0.06em; color: var(--muted); }
 .sk-ico { position: relative; display: grid; place-items: start center; width: 64px; height: 58px; }
 .sk-pad { position: absolute; left: 4px; bottom: 0; width: 56px; height: auto; color: color-mix(in srgb, var(--acc) 45%, var(--ink)); }
@@ -80,6 +131,57 @@
   .sk-tool:hover .sk-pad .sk-ring { stroke-dasharray: none; }
 }
 
+/* The drawer under a row: it grows open to the detail's height, then the detail fades in. */
+.sk-drawer { display: grid; grid-template-rows: 0fr; width: min(100%, 720px); transition: grid-template-rows 0.28s ease, margin-top 0.28s ease; }
+.sk-drawer.open { grid-template-rows: 1fr; margin-top: 18px; }
+.sk-drawer-in { min-height: 0; overflow: hidden; padding: 0 2px 2px; }
+.sk-detail {
+  text-align: left;
+  background: var(--bg);
+  border: 1px solid var(--acc);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 30%, transparent), 0 0 28px -6px color-mix(in srgb, var(--acc) 50%, transparent);
+  animation: sk-open 0.3s ease both;
+}
+@keyframes sk-open { from { opacity: 0; transform: translateY(-6px); } }
+.sk-d-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 12px; border-bottom: 1px solid color-mix(in srgb, var(--acc) 40%, transparent); font: 400 0.6875rem / 1 var(--mono); letter-spacing: 0.06em; color: var(--muted); }
+.sk-d-bar::before { content: attr(data-t); }
+.sk-d-close { width: 24px; height: 24px; padding: 0; background: none; border: 1px solid color-mix(in srgb, var(--acc) 40%, transparent); color: var(--ink); font: 400 1rem / 1 var(--mono); cursor: pointer; }
+.sk-d-close:hover, .sk-d-close:focus-visible { border-color: var(--acc); color: var(--acc); }
+.sk-d-body { display: flex; gap: 22px; align-items: flex-start; padding: 20px 22px 22px; }
+.sk-d-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border: 1px solid color-mix(in srgb, var(--acc) 34%, transparent);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--acc) 18%, transparent), transparent 70%);
+  color: color-mix(in srgb, var(--acc) 70%, var(--ink));
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--acc) 45%, transparent));
+}
+.sk-d-text { min-width: 0; }
+.sk-d-name { margin: 0; font: 700 1.375rem / 1.1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--acc); }
+.sk-d-about { margin: 8px 0 0; font: 400 0.875rem / 1.55 var(--sans); color: var(--ink); }
+.sk-d-used { display: grid; gap: 6px; margin: 16px 0 0; padding: 14px 0 0; list-style: none; border-top: 1px dashed color-mix(in srgb, var(--acc) 35%, transparent); }
+.sk-d-used::before { content: 'Where I\'ve used it'; font: 400 0.625rem / 1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.sk-d-used button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: baseline;
+  width: 100%;
+  padding: 8px 10px;
+  background: color-mix(in srgb, var(--acc) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--acc) 25%, transparent);
+  color: var(--ink);
+  font: 400 0.8125rem / 1.4 var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
+.sk-d-used b { font: 400 0.75rem / 1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--acc); white-space: nowrap; }
+.sk-d-used i { font-style: normal; color: var(--acc); }
+.sk-d-used button:hover, .sk-d-used button:focus-visible { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 12%, transparent); }
+
 /* When a row can't hold every tool, split it into two even rows (8 -> 4+4, 6 -> 3+3, 5 -> 3+2). */
 @container sk (max-width: 983px) { .sk-tools[data-n='8'] { grid-template-columns: repeat(var(--half), var(--tile)); } }
 @container sk (max-width: 731px) { .sk-tools[data-n='6'] { grid-template-columns: repeat(var(--half), var(--tile)); } }
@@ -90,7 +192,11 @@
   .sk-title { margin-top: 20px; }
   /* Phones: three tiles a row, centered, so 8 -> 3+3+2. */
   .sk-tools { --tile: min(100px, calc((100cqi - 16px) / 3)); display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
-  .sk-tool { gap: 6px; padding: 6px 4px 8px; }
+  .sk-hit { gap: 6px; padding: 6px 4px 8px; }
+  .sk-d-body { flex-direction: column; gap: 14px; padding: 16px; }
+  .sk-d-ico { width: 72px; height: 72px; }
+  .sk-d-used button { grid-template-columns: 1fr auto; }
+  .sk-d-used b { grid-column: 1 / -1; }
   .sk-ico { transform: scale(0.85); }
   .sk-name { font-size: 0.5625rem; letter-spacing: 0.02em; }
 }

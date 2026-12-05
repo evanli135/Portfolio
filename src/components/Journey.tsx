@@ -3,6 +3,7 @@ import { categories, type Category, type Entry } from '../data';
 import { Diagram } from '../diagrams/Diagram';
 import * as specs from '../diagrams/specs';
 import { useId, useLayer, useShared } from '../layer';
+import { Features, ProjectFigure } from './Project';
 import { Text } from './Text';
 import { Skills } from './Skills';
 import { Cursor, Sym } from './symbols/sections';
@@ -159,22 +160,28 @@ function Chapter({ cat, entry, index }: { cat: Category; entry: Entry; index: nu
     shown: phase?.startsWith(key) ? phase.slice(key.length) : null,
     hover: (p) => setHover(p && key + p),
     pin: (p) => togglePin(p && key + p),
-    marks: spec?.unordered ? {} : Object.fromEntries(order.map((p, i) => [p, i + 1])),
+    marks: spec && !spec.unordered ? Object.fromEntries(order.map((p, i) => [p, i + 1])) : {},
     tab: layer === 'human' ? 0 : -1,
   };
 
   return (
-    <article className={`chapter${spec ? ' has-dia' : ''}`} data-file={entry.file} tabIndex={-1}>
+    <article className={`chapter${spec || entry.figure ? ' has-dia' : ''}`} data-file={entry.file} tabIndex={-1}>
       <Bar catId={cat.id} entry={entry} index={index} total={cat.entries.length} />
       <div className="ch-body">
         <div className="ch-read">
           <Head entry={entry} work={cat.id === 'work'} />
           <div className="ch-text" data-prov="trusted" data-prov-label="authored by Evan">
             {entry.body?.map((segs, i) => <p key={i}>{segs.map((s, j) => <Segment key={j} s={s} ph={ph} />)}</p>)}
+            {entry.features && <Features features={entry.features} lit={ph} />}
             <Extras entry={entry} tab={ph.tab} />
           </div>
         </div>
         {entry.pdf && <Pdf pdf={entry.pdf} tab={ph.tab} />}
+        {entry.figure && (
+          <div className="ch-dia" data-prov="trusted" data-prov-label={entry.figure.kind === 'image' ? 'screenshot of the project' : 'from the project README'}>
+            <ProjectFigure fig={entry.figure} n={index + 1} />
+          </div>
+        )}
         {spec && (
           <div
             className="ch-dia"
