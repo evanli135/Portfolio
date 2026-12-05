@@ -3,7 +3,7 @@ import { site } from '../data';
 import { useLayer } from '../layer';
 import { AgentOnly, Text } from './Text';
 import { Field } from './Field';
-import { FnKeys, RegMarks, TitleBar } from './hero/Chrome';
+import { FnKeys, TitleBar } from './hero/Chrome';
 import { Shortcuts } from './hero/Shortcuts';
 import { useTyped } from './hero/typing';
 import portrait from '../assets/portrait.jpg';
@@ -111,7 +111,6 @@ export function Hero() {
           {site.meta.map((m) => <span key={m}><Text>{m}</Text></span>)}
         </p>
         <FnKeys />
-        <RegMarks />
         <Field />
       </div>
     </header>

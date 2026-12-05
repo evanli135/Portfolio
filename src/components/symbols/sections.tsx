@@ -1,8 +1,9 @@
 import type { P3 } from './iso';
 import { Glyph } from './Glyph';
 import { Box, Face, Wire } from './parts';
-import { Blade, Campus, Chassis, Columns, Cube, Hive, Lattice, Ledger, Paper, Query } from './entries';
+import { Blade, Board, Campus, Chassis, Columns, Cube, Hive, Lattice, Ledger, Paper, Query } from './entries';
 import { Automaton, BinTree, Classes, Consensus, Database, Lock, Memory, Network, Neural, Scatter } from './subjects';
+import { Agent, Binding, Columnar, Fence, Gate, Kernel, Log, Prune, Script, Segments } from './features';
 
 // The six section SYMBOLS for the index tree, the selection cursor, and the id -> symbol registry data.ts refers to.
 // All are isometric wireframe objects on one ground plane (symbols/parts.tsx).
@@ -100,9 +101,11 @@ export function Cursor({ size = 14 }: P) {
 const SYMS = {
   work: Work, projects: Projects, education: Education, skills: Skills, writing: Writing, resume: Resume,
   chassis: Chassis, ledger: Ledger, lattice: Lattice, query: Query,
-  cube: Cube, columns: Columns, hive: Hive, campus: Campus, blade: Blade, paper: Paper,
+  cube: Cube, columns: Columns, hive: Hive, board: Board, campus: Campus, blade: Blade, paper: Paper,
   consensus: Consensus, memory: Memory, network: Network, lock: Lock, database: Database,
   neural: Neural, bintree: BinTree, scatter: Scatter, automaton: Automaton, classes: Classes,
+  binding: Binding, log: Log, columnar: Columnar, segments: Segments, prune: Prune,
+  script: Script, agent: Agent, gate: Gate, kernel: Kernel, fence: Fence,
 };
 export type SymId = keyof typeof SYMS;
 

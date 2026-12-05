@@ -7,7 +7,6 @@ import { inbound, outbound, policy } from '../field-data';
 // Deterministic, so both layers draw the same field. All text sits in data-t and is drawn by CSS, so no layer counts it.
 
 type Vars = React.CSSProperties & Record<`--${string}`, string | number>;
-type Band = { f: number; t: string };
 type Pkt = { forms: string[]; deny: boolean; mem: string }; // mem: what the lens shows, the packet as bytes at an address
 
 /* The ladder's rules. */
@@ -75,11 +74,8 @@ function outPacket({ app, host }: { app: string; host: string }, k: number): Pkt
 }
 
 /* Timing. Each lane alternates two packets, so the keyframes in field.css cover two cycles. */
-const IN_CYCLE = 8;
-const OUT_CYCLE = 6;
-// Fraction of the rail from the fence. field.css crosses inbound bands at 40 * (1 - f)%, outbound at 10 + 32f%.
-const IN_BANDS: Band[] = [{ f: 1, t: 'bytes' }, { f: 0.72, t: 'asm' }, { f: 0.46, t: 'syscall' }, { f: 0.2, t: 'intent' }];
-const OUT_BANDS: Band[] = [{ f: 0, t: 'intent' }, { f: 0.36, t: 'syscall' }, { f: 0.72, t: 'wire' }];
+const IN_CYCLE = 13;
+const OUT_CYCLE = 10;
 // Reduced motion freezes lane i's first packet here, so the still frame shows each stage once.
 const IN_STILL = [6, 16, 27, 44];
 const OUT_STILL = [5, 26, 35];
@@ -89,10 +85,6 @@ function laneTiming(lane: number, cycle: number, still: number[], seed: number) 
   const base = -(((lane * 0.618 + seed) % 1) * cycle * 2);
   const frozen = -(still[lane] / 100) * cycle * 2;
   return [0, 1].map((n) => ({ '--dl': `${(base - n * cycle).toFixed(2)}s`, '--still': `${(frozen - n * cycle).toFixed(2)}s` }) as Vars);
-}
-
-function Bands({ bands, axis }: { bands: Band[]; axis: 'x' | 'y' }) {
-  return bands.map((b) => <span key={b.t} className={`band ${axis}`} data-t={b.t} data-edge={b.f % 1 === 0 || undefined} style={{ '--f': b.f } as Vars} />);
 }
 
 /** One packet: its forms stacked, each shown while the packet is in that stage. */
@@ -106,10 +98,9 @@ function Packet({ p, style }: { p: Pkt; style: Vars }) {
   );
 }
 
-function Rail({ side, cycle, bands, lanes }: { side: 'r' | 't'; cycle: number; bands: Band[]; lanes: { pkts: Pkt[]; timing: Vars[] }[] }) {
+function Rail({ side, cycle, lanes }: { side: 'r' | 't'; cycle: number; lanes: { pkts: Pkt[]; timing: Vars[] }[] }) {
   return (
     <span className={`rail ${side}`} style={{ '--dur': `${cycle * 2}s` } as Vars}>
-      <Bands bands={bands} axis={side === 'r' ? 'x' : 'y'} />
       {lanes.map((l, i) => (
         <span key={i} className={`lane ${side}`} data-m={i} style={{ '--k': i / (lanes.length - 1) } as Vars}>
           {l.pkts.map((p, n) => <Packet key={n} p={p} style={l.timing[n]} />)}
@@ -127,8 +118,8 @@ const OUT_LANES = pairs(outbound.map(outPacket)).map((pkts, i) => ({ pkts, timin
 export function Field() {
   return (
     <div className="field" aria-hidden="true" data-prov="untrusted" data-prov-label="untrusted code: read up to its intent, checked at the fence">
-      <Rail side="t" cycle={OUT_CYCLE} bands={OUT_BANDS} lanes={OUT_LANES} />
-      <Rail side="r" cycle={IN_CYCLE} bands={IN_BANDS} lanes={IN_LANES} />
+      <Rail side="t" cycle={OUT_CYCLE} lanes={OUT_LANES} />
+      <Rail side="r" cycle={IN_CYCLE} lanes={IN_LANES} />
     </div>
   );
 }

@@ -20,7 +20,7 @@ function Win({ s, i }: { s: Shortcut; i: number }) {
       <span className="sc-label">{s.label}<span className="sc-arrow" aria-hidden="true"> -&gt;</span></span>
     </>
   );
-  const common = { className: 'sc', 'data-hue': s.hue, style: { '--i': i } as React.CSSProperties, tabIndex: tab };
+  const common = { className: 'sc', style: { '--i': i } as React.CSSProperties, tabIndex: tab };
   if (s.tab) {
     return <button type="button" {...common} data-prov="trusted" data-prov-label="first-party nav" onClick={() => open(s.tab!)}>{body}</button>;
   }

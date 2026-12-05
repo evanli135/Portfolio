@@ -3,6 +3,7 @@ import { categories, type Category, type Entry } from '../data';
 import { Diagram } from '../diagrams/Diagram';
 import * as specs from '../diagrams/specs';
 import { useId, useLayer, useShared } from '../layer';
+import { Features, ProjectFigure } from './Project';
 import { Text } from './Text';
 import { Skills } from './Skills';
 import { Cursor, Sym } from './symbols/sections';
@@ -31,15 +32,13 @@ function Segment({ s, ph }: { s: Seg; ph: Phases }) {
   );
 }
 
-/** The window bar: where this file lives, and its readouts (dates, place, position). */
-function Bar({ catId, entry, index, total }: { catId: string; entry: Entry; index: number; total: number }) {
-  const pad = (n: number) => String(n).padStart(2, '0');
+/** The window bar: where this file lives, and its dates and place. */
+function Bar({ catId, entry }: { catId: string; entry: Entry }) {
   return (
     <header className="ch-bar">
       <span className="ch-path"><span className="ch-dir">~/{catId}/</span>{entry.file}</span>
       <span className="ch-ros">
         {entry.meta?.split(' · ').map((m) => <span key={m} className="ch-ro">{m}</span>)}
-        <span className="ch-ro">{pad(index + 1)}/{pad(total)}</span>
       </span>
     </header>
   );
@@ -65,7 +64,7 @@ function Courses({ entry }: { entry: Entry }) {
   return (
     <div className="courses-wrap">
       {entry.rowsTitle && (
-        <h3 className="courses-h"><span>{entry.rowsTitle}</span><span>{rows.length} entries</span></h3>
+        <h3 className="courses-h">{entry.rowsTitle}</h3>
       )}
       <ul className={`courses${tagged ? '' : ' untagged'}`}>
         {rows.map((r) => (
@@ -159,22 +158,28 @@ function Chapter({ cat, entry, index }: { cat: Category; entry: Entry; index: nu
     shown: phase?.startsWith(key) ? phase.slice(key.length) : null,
     hover: (p) => setHover(p && key + p),
     pin: (p) => togglePin(p && key + p),
-    marks: spec?.unordered ? {} : Object.fromEntries(order.map((p, i) => [p, i + 1])),
+    marks: spec && !spec.unordered ? Object.fromEntries(order.map((p, i) => [p, i + 1])) : {},
     tab: layer === 'human' ? 0 : -1,
   };
 
   return (
-    <article className={`chapter${spec ? ' has-dia' : ''}`} data-file={entry.file} tabIndex={-1}>
-      <Bar catId={cat.id} entry={entry} index={index} total={cat.entries.length} />
+    <article className={`chapter${spec || entry.figure ? ' has-dia' : ''}`} data-file={entry.file} tabIndex={-1}>
+      <Bar catId={cat.id} entry={entry} />
       <div className="ch-body">
         <div className="ch-read">
           <Head entry={entry} work={cat.id === 'work'} />
           <div className="ch-text" data-prov="trusted" data-prov-label="authored by Evan">
             {entry.body?.map((segs, i) => <p key={i}>{segs.map((s, j) => <Segment key={j} s={s} ph={ph} />)}</p>)}
+            {entry.features && <Features features={entry.features} lit={ph} />}
             <Extras entry={entry} tab={ph.tab} />
           </div>
         </div>
         {entry.pdf && <Pdf pdf={entry.pdf} tab={ph.tab} />}
+        {entry.figure && (
+          <div className="ch-dia" data-prov="trusted" data-prov-label={entry.figure.kind === 'image' ? 'screenshot of the project' : 'from the project README'}>
+            <ProjectFigure fig={entry.figure} n={index + 1} />
+          </div>
+        )}
         {spec && (
           <div
             className="ch-dia"
@@ -235,9 +240,6 @@ function Files({ cat, row, last, current, open }: { cat: Category; row: number; 
   );
 }
 
-const DIRS = categories.length + categories.reduce((n, c) => n + c.entries.filter((e) => e.file.endsWith('/')).length, 0);
-const FILES = categories.reduce((n, c) => n + c.entries.filter((e) => !e.file.endsWith('/')).length, 0);
-
 /** Arrow keys move between directories, as a vertical tablist should. */
 function onTreeKey(e: React.KeyboardEvent<HTMLDivElement>, sel: number, pick: (id: string) => void) {
   const n = categories.length;
@@ -254,10 +256,8 @@ function Tree({ cat, current, pick, open }: { cat: Category; current: string | n
   const n = categories.length;
   return (
     <div className="tree">
-      <p className="tree-bar"><span>Index</span><span>tty0</span></p>
-      <p className="tree-cmd"><span className="tree-ps">$</span> tree -F ~</p>
       <div className="tree-grid">
-        <p className="tree-root">/home/evan/</p>
+        <p className="tree-root">~/</p>
         <div className="tree-tabs" role="tablist" aria-label="Sections" aria-orientation="vertical" onKeyDown={(e) => onTreeKey(e, sel, pick)}>
           {categories.map((c, i) => (
             <DirTab key={c.id} c={c} row={i + 2 + (i > sel ? 1 : 0)} last={i === n - 1} on={i === sel} onPick={() => pick(c.id)} />
@@ -265,7 +265,6 @@ function Tree({ cat, current, pick, open }: { cat: Category; current: string | n
         </div>
         {cat.entries.length > 0 && <Files cat={cat} row={sel + 3} last={sel === n - 1} current={current} open={open} />}
       </div>
-      <p className="tree-sum">{DIRS} directories, {FILES} files</p>
     </div>
   );
 }

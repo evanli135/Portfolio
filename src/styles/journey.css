@@ -34,23 +34,10 @@
   scrollbar-width: none;
 }
 .tree p { margin: 0; }
-.tree-bar {
-  display: flex;
-  justify-content: space-between;
-  padding: 5px 10px;
-  border-bottom: 1px solid var(--rule);
-  color: var(--muted);
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.tree-cmd { padding: 12px 12px 6px; color: var(--muted); }
-.tree-ps { color: var(--acc); }
-.tree-grid { display: grid; padding: 0 12px 0 calc(12px - var(--cur) + 6px); }
-.tree-root { grid-row: 1; padding: 2px 0 4px calc(var(--cur) - 6px); color: var(--acc); }
+.tree-grid { display: grid; padding: 12px 12px 14px calc(12px - var(--cur) + 6px); }
+.tree-root { grid-row: 1; padding: 2px 0 4px calc(var(--cur) - 6px); color: var(--muted); }
 /* The tablist only groups the tabs; its tabs sit in the tree grid so the open directory's files can slot under it. */
 .tree-tabs { display: contents; }
-.tree-sum { padding: 10px 12px 12px; color: var(--muted); }
 
 /* Connectors: each row draws its own piece of trunk and its stub, so the tree stays joined at any row height. */
 .twig { position: relative; align-self: stretch; }
@@ -72,7 +59,9 @@
   cursor: pointer;
 }
 .dir-cur { display: grid; align-items: center; }
-.dir-sym { display: grid; place-items: center start; transition: color 0.2s; }
+.dir-sym { display: grid; place-items: center start; color: color-mix(in srgb, var(--acc) 60%, var(--muted)); transition: color 0.2s; }
+.dir:hover .dir-sym { color: var(--acc); }
+.dir[aria-selected='true'] .dir-sym { color: var(--acc); filter: var(--holo); }
 .dir-name {
   justify-self: start;
   padding: 1px 6px 0;
@@ -83,7 +72,7 @@
 .dir:hover { color: var(--ink); }
 /* The open directory: full-contrast text, a hairline accent rule, and the cursor wedge. */
 .dir[aria-selected='true'] { color: var(--ink); }
-.dir[aria-selected='true'] .dir-name { box-shadow: inset 1px 0 var(--acc); }
+.dir[aria-selected='true'] .dir-name { box-shadow: inset 1px 0 var(--acc); color: var(--acc); text-shadow: var(--acc-glow); }
 .dir:focus-visible { outline: none; }
 .dir:focus-visible .dir-name { outline: 2px solid var(--acc); outline-offset: 2px; }
 
@@ -133,10 +122,9 @@
 .ch-body { display: grid; padding: 32px clamp(18px, 2.6vw, 40px) 36px; }
 .ch-read { max-width: 66ch; }
 .ch-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; }
-.ch-tile { display: grid; place-items: center; color: var(--ink); }
+.ch-tile { display: grid; place-items: center; color: var(--acc); filter: var(--holo); }
 .ch-title { margin: 0; font: 800 clamp(2rem, 3.2vw, 3rem) / 0.92 var(--display); text-transform: uppercase; }
 .ch-sub { margin: 8px 0 0; font: 400 0.75rem / 1.5 var(--mono); color: var(--muted); max-width: 52ch; }
-.ch-sub::before { content: '// '; }
 .ch-text { position: relative; margin-top: 24px; max-width: 58ch; }
 .ch-text p { margin: 0 0 0.8em; }
 .ch-dia { margin-top: 32px; max-width: 920px; }
@@ -167,7 +155,6 @@
 
 .tags { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 18px 0 4px; padding: 0; list-style: none; }
 .tags li { font: 400 0.6875rem / 1.5 var(--mono); color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
-.tags li::before { content: '#'; margin-right: 2px; }
 .code {
   display: inline-flex;
   align-items: center;
@@ -191,8 +178,6 @@
 /* Coursework: a listing with a subject symbol per row. */
 .courses-wrap { margin-top: 28px; border: 1px solid var(--rule); }
 .courses-h {
-  display: flex;
-  justify-content: space-between;
   margin: 0;
   padding: 5px 12px;
   border-bottom: 1px solid var(--rule);
@@ -236,7 +221,6 @@
 .paper-note { font: 600 0.8125rem var(--mono); color: var(--acc); }
 .paper-by { font: 400 0.6875rem / 1.5 var(--mono); color: var(--muted); }
 .paper-go { margin-top: 4px; font: 400 0.8125rem var(--mono); color: var(--ink); }
-.paper-go::before { content: '> '; color: var(--acc); }
 .paper:hover { border-color: var(--acc); }
 .paper:hover .paper-go { color: var(--acc); }
 
@@ -245,7 +229,7 @@
   .journey { grid-template-columns: 52px minmax(0, 1fr); }
   .j-side { padding: 52px 0 16px; }
   .tree { --cur: 12px; border: 0; background: none; overflow: visible; }
-  .tree-bar, .tree-cmd, .tree-root, .files, .tree-sum, .dir .twig { display: none; }
+  .tree-root, .files, .dir .twig { display: none; }
   .tree-grid { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 0; }
   .tree-grid::before { content: ''; position: absolute; left: calc(var(--cur) + 19px); top: 0; bottom: 0; border-left: 1px solid var(--line); }
   .dir { position: relative; grid-template-columns: var(--cur) 34px; justify-content: start; min-height: 0; padding: 0 0 0 2px; }

@@ -1,4 +1,5 @@
-/* Every color is a token. Phosphor-green terminal on a blueprint grid. Light tokens stay for when LIGHT_MODE (layer.tsx) comes back. */
+/* Every color is a token. A phosphor terminal: green-black, high-contrast type, one bright green accent.
+   Glow (--acc-glow, --holo) goes on drawings and short accent labels only, never on body text. Light tokens stay for when LIGHT_MODE (layer.tsx) comes back. */
 :root {
   --bg: #edf1f0;
   --raise: #f7f9f8;
@@ -20,87 +21,71 @@
   --term: 'VT323', 'Share Tech Mono', ui-monospace, monospace;
   --sans: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --hot: #b45309;
-  --green: #08524c;
-  --cyan: #0e7490;
-  --violet: #6d28d9;
-  --pink: #be185d;
-  --yellow: #a16207;
-  --blue: #1d4ed8;
   --grid-minor: rgba(11, 26, 30, 0.04);
-  --grid-major: rgba(11, 26, 30, 0.08);
+  --grid-major: rgba(11, 26, 30, 0.06);
   --glow: none;
+  --acc-glow: none;
+  --holo: none;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #010604;
-    --raise: #06140e;
-    --ink: #f2fff7;
-    --muted: #b0f0cc;
-    --rule: rgba(150, 255, 195, 0.36);
-    --acc: #3dff9a;
-    --acc-soft: rgba(61, 255, 154, 0.14);
+    --bg: #020705;
+    --raise: #07110c;
+    --ink: #effcf4;
+    --muted: #a3c2b1;
+    --rule: rgba(120, 255, 180, 0.17);
+    --acc: #4af59e;
+    --acc-soft: rgba(74, 245, 158, 0.1);
     --hot: #ffb547;
-    --green: #3dff9a;
-    --green: #3dff9a;
-  --cyan: #3de8ff;
-    --violet: #b98cff;
-    --pink: #ff5fb4;
-    --yellow: #ffe45c;
-  --blue: #6aa8ff;
-    --blue: #6aa8ff;
-    --grid-minor: rgba(61, 255, 154, 0.045);
-    --grid-major: rgba(61, 255, 154, 0.09);
-    --glow: 0 0 4px rgba(61, 255, 154, 0.22);
-    --grain: 0.05;
-      --sky: 0.55;
+    --grid-minor: rgba(74, 245, 158, 0.03);
+    --grid-major: rgba(74, 245, 158, 0.05);
+    --glow: none;
+    --acc-glow: 0 0 10px rgba(74, 245, 158, 0.45);
+    --holo: drop-shadow(0 0 1px rgba(74, 245, 158, 0.9)) drop-shadow(0 0 10px rgba(74, 245, 158, 0.5));
+    --grain: 0.045;
+    --sky: 0.5;
     --sky-filter: none;
-    --star-teal: #3dff9a;
+    --star-teal: #4af59e;
     --star-blue: #b6ffd6;
-    --star-magenta: #d8ff8a;
+    --star-magenta: #d8ffe6;
     color-scheme: dark;
   }
 }
 
 :root[data-theme='dark'] {
-  --bg: #010604;
-  --raise: #06140e;
-  --ink: #f2fff7;
-  --muted: #b0f0cc;
-  --rule: rgba(150, 255, 195, 0.36);
-  --acc: #3dff9a;
-  --acc-soft: rgba(61, 255, 154, 0.14);
+  --bg: #020705;
+  --raise: #07110c;
+  --ink: #effcf4;
+  --muted: #a3c2b1;
+  --rule: rgba(120, 255, 180, 0.17);
+  --acc: #4af59e;
+  --acc-soft: rgba(74, 245, 158, 0.1);
   --hot: #ffb547;
-  --green: #3dff9a;
-  --cyan: #3de8ff;
-  --violet: #b98cff;
-  --pink: #ff5fb4;
-  --yellow: #ffe45c;
-  --blue: #6aa8ff;
-  --grid-minor: rgba(61, 255, 154, 0.045);
-  --grid-major: rgba(61, 255, 154, 0.09);
-  --glow: 0 0 4px rgba(61, 255, 154, 0.22);
-  --grain: 0.05;
-  --sky: 0.55;
+  --grid-minor: rgba(74, 245, 158, 0.03);
+  --grid-major: rgba(74, 245, 158, 0.05);
+  --glow: none;
+  --acc-glow: 0 0 10px rgba(74, 245, 158, 0.45);
+  --holo: drop-shadow(0 0 1px rgba(74, 245, 158, 0.9)) drop-shadow(0 0 10px rgba(74, 245, 158, 0.5));
+  --grain: 0.045;
+  --sky: 0.5;
   --sky-filter: none;
-  --star-teal: #3dff9a;
+  --star-teal: #4af59e;
   --star-blue: #b6ffd6;
-  --star-magenta: #d8ff8a;
+  --star-magenta: #d8ffe6;
   color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Blueprint: a fine grid with a major line every fifth cell, fixed so it never repaints on scroll. */
+/* Blueprint: major grid lines only, faint, fixed so they never repaint on scroll. */
 html {
   overflow-x: clip;
   background:
     linear-gradient(var(--grid-major) 1px, transparent 1px) 0 0 / 120px 120px,
     linear-gradient(90deg, var(--grid-major) 1px, transparent 1px) 0 0 / 120px 120px,
-    linear-gradient(var(--grid-minor) 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px) 0 0 / 24px 24px,
     var(--bg);
   background-attachment: fixed;
 }
@@ -130,17 +115,6 @@ body::before {
   :root:not([data-theme='light']) body::before { filter: invert(1); }
 }
 
-/* CRT: scanlines and a soft vignette over everything, never intercepting the pointer. */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(to bottom, transparent 0 3px, rgba(0, 0, 0, 0.07) 3px 4px),
-    radial-gradient(ellipse at center, transparent 65%, rgba(0, 0, 0, 0.3) 100%);
-}
 ::selection { background: var(--acc); color: var(--bg); text-shadow: none; }
 
 /* Sky: fixed, behind everything, never repainted on scroll. */
@@ -178,24 +152,17 @@ a:hover { color: var(--acc); }
   align-items: center;
   gap: 6px;
 }
-/* The links read as a row of icon keys on the panel. */
-.corner-links {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  background: var(--bg);
-  border: 1px solid var(--rule);
-}
+/* Plain icons in a row. */
+.corner-links { display: flex; gap: 2px; }
 .corner-links a {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--rule);
+  width: 32px;
+  height: 32px;
   color: var(--muted);
-  transition: border-color 0.12s, color 0.12s;
+  transition: color 0.12s;
 }
-.corner-links a:hover, .corner-links a:focus-visible { border-color: var(--acc); color: var(--acc); }
+.corner-links a:hover, .corner-links a:focus-visible { color: var(--acc); filter: var(--holo); }
 .corner-links svg { width: 16px; height: 16px; }
 .theme {
   display: grid;
@@ -216,9 +183,7 @@ a:hover { color: var(--acc); }
   top: 14px;
   left: clamp(16px, 3vw, 40px);
   z-index: 10;
-  padding: 4px 8px 3px;
-  border: 1px solid var(--acc);
-  background: var(--bg);
+  padding: 4px 0 3px;
   font: 400 1.5rem / 1 var(--term);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -229,9 +194,8 @@ a:hover { color: var(--acc); }
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
 .brand.shown { opacity: 1; transform: none; pointer-events: auto; }
-.brand:hover { background: var(--acc); color: var(--bg); text-shadow: none; }
-.brand::before { content: '> '; color: var(--acc); }
-.brand:hover::before { color: var(--bg); }
+.brand { color: var(--acc); text-shadow: var(--acc-glow); }
+.brand:hover { color: var(--ink); }
 
 /* The lens is the cursor. */
 @media (pointer: fine) {
@@ -307,6 +271,8 @@ a:hover { color: var(--acc); }
   --tok-b: rgba(255, 210, 138, 0.07);
   --grid: rgba(255, 210, 138, 0.13);
   --glow: 0 0 6px rgba(255, 181, 71, 0.4);
+  --acc-glow: none;
+  --holo: none;
   color: var(--ink);
   background: var(--bg) radial-gradient(var(--grid) 1px, transparent 1.5px) 0 0 / 14px 14px;
 }
@@ -369,8 +335,7 @@ a:hover { color: var(--acc); }
 
 @media (max-width: 640px) {
   .corner { top: 8px; right: 8px; gap: 2px; }
-  .corner-links { gap: 2px; padding: 0; background: none; border: 0; }
-  .corner-links a { width: 32px; height: 32px; background: var(--bg); }
+  .corner-links a { background: var(--bg); }
   .theme { width: 32px; height: 32px; }
   .lens { --r: 44px; }
   .brand { top: 12px; left: 10px; font-size: 1.25rem; }
@@ -387,20 +352,12 @@ a:hover { color: var(--acc); }
 .glyph { display: block; flex: none; overflow: visible; }
 .glyph .g-line { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .glyph .g-acc { fill: none; stroke: var(--acc); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.glyph .g-dim { fill: none; stroke: currentColor; stroke-width: 0.8; stroke-opacity: 0.4; stroke-dasharray: 1.5 2; vector-effect: non-scaling-stroke; }
+.glyph .g-dim { fill: none; stroke: currentColor; stroke-width: 0.8; stroke-opacity: 0.55; stroke-dasharray: 1.5 2; vector-effect: non-scaling-stroke; }
 .glyph .g-fill { fill: currentColor; stroke: none; }
 .glyph .g-soft { fill: var(--acc-soft); stroke: none; }
 /* Isometric faces (symbols/iso.ts): top lit, sides darker, so a wireframe reads as a solid. */
-.glyph .g-face { fill: currentColor; fill-opacity: 0.1; stroke: currentColor; stroke-width: 1.1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.glyph .g-face.top { fill-opacity: 0.2; }
-.glyph .g-face.acc { fill: var(--acc); stroke: var(--acc); fill-opacity: 0.28; }
+.glyph .g-face { fill: currentColor; fill-opacity: 0.14; stroke: currentColor; stroke-width: 1.1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.glyph .g-face.top { fill-opacity: 0.26; }
+.glyph .g-face.acc { fill: var(--acc); stroke: var(--acc); fill-opacity: 0.4; }
 .glyph text { font: 400 7px var(--mono); fill: currentColor; }
 
-/* One hue per section (and per skill group): it becomes that part's accent. Human layer only; the agent layer stays amber. */
-.human-layer [data-hue] { --acc-soft: color-mix(in srgb, var(--acc) 14%, transparent); }
-.human-layer [data-hue='green'] { --acc: var(--green); }
-.human-layer [data-hue='cyan'] { --acc: var(--cyan); }
-.human-layer [data-hue='violet'] { --acc: var(--violet); }
-.human-layer [data-hue='pink'] { --acc: var(--pink); }
-.human-layer [data-hue='yellow'] { --acc: var(--yellow); }
-.human-layer [data-hue='blue'] { --acc: var(--blue); }

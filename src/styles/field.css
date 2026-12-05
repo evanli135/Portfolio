@@ -18,31 +18,15 @@
   animation-iteration-count: infinite;
   animation-fill-mode: both;
 }
-.rail, .band, .lane, .pkw, .mv, .f { position: absolute; }
-.pkw { inset: 0; }
-
-/* Stage lines: each label names the form a packet takes once it crosses that line. */
-.band::after {
-  content: attr(data-t);
-  position: absolute;
-  font: 400 9px / 1 var(--mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.band.x { top: 0; bottom: 0; left: calc(var(--f) * 100%); border-left: 1px solid var(--line); }
-.band.x::after { top: 0; right: 7px; }
-.band.y { left: 0; right: 0; bottom: calc(var(--f) * 100%); border-top: 1px solid var(--line); }
-.band.y::after { left: 0; bottom: 5px; }
-/* The rail's own end or the fence is the line for these. */
-.band[data-edge] { border: 0; }
+.rail, .lane, .pkw, .mv, .f { position: absolute; }
+/* Background traffic, not the subject: packets sit back so the name box leads (lane lines keep their weight). */
+.pkw { inset: 0; opacity: 0.45; }
 
 /* One packet in one form, a cell tall. */
 .f {
   height: 20px;
   padding: 0 6px;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--line);
   background: var(--bg);
   color: var(--muted);
   font: 400 11px / 18px var(--mono);
@@ -67,7 +51,7 @@
 .rail.r .f[data-s='3'] { color: var(--ink); --a: r-s3; }
 .rail.r [data-fate='deny'] .f[data-s='3'] { --a: r-s3, r-deny; }
 
-/* Travel is linear over 0-40%, so the band at fraction f is crossed at 40 * (1 - f)%: asm 11.2, syscall 21.6, intent 32. */
+/* Travel is linear over 0-40%; a packet changes form at fixed points on the way in: asm 11.2%, syscall 21.6%, intent 32%. */
 @keyframes r-mv {
   0% { transform: translateX(100%); opacity: 1; }
   55% { transform: translateX(-37.5%); opacity: 1; }
@@ -100,8 +84,8 @@
 .rail.t .f[data-s='2'] { --a: t-s2; }
 .rail.t [data-fate='deny'] .f[data-s='0'] { --a: t-deny; }
 
-/* Checked at the fence over 0-10%, then linear to the top over 10-42%, so the band at f is crossed at 10 + 32f%:
-   syscall 21.5, wire 33. Stopped calls never leave the fence. */
+/* Checked at the fence over 0-10%, then linear to the top over 10-42%; forms change at syscall 21.5%, wire 33%.
+   Stopped calls never leave the fence. */
 @keyframes t-mv {
   0% { transform: translateY(0); opacity: 0; }
   2.5%, 10% { transform: translateY(0); opacity: 1; }
@@ -118,7 +102,7 @@
 }
 
 @media (max-width: 640px) {
-  .rail.r, .band, .lane.t:not([data-m='0']) { display: none; }
+  .rail.r, .lane.t:not([data-m='0']) { display: none; }
   /* The tagline fills the sky, so one lane sits on the fence's edge and shows its stages in place. */
   .rail.t { height: 40px; }
   .lane.t { left: auto; right: 0; }
