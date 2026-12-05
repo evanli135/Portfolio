@@ -2,45 +2,20 @@
 .skills { container: sk / inline-size; display: grid; gap: clamp(64px, 7vw, 96px); padding: 24px 0 64px; }
 .sk-group { display: flex; flex-direction: column; align-items: center; text-align: center; }
 
-/* Each group's hue (base.css [data-hue]) sets --acc for its graphic, title, tiles and logos.
-   The graphic is a hologram: lit in the hue, a wide bloom, faint scanlines, a projector pad glowing under it. */
-.sk-art-wrap {
-  position: relative;
-  width: clamp(260px, 30vw, 400px);
-  color: color-mix(in srgb, var(--acc) 82%, var(--ink));
-  filter:
-    drop-shadow(0 0 1.5px color-mix(in srgb, var(--acc) 90%, transparent))
-    drop-shadow(0 0 12px color-mix(in srgb, var(--acc) 55%, transparent))
-    drop-shadow(0 0 34px color-mix(in srgb, var(--acc) 30%, transparent));
-}
-.sk-art-wrap::before {
-  content: '';
-  position: absolute;
-  left: 12%;
-  right: 12%;
-  bottom: -6%;
-  height: 22%;
-  z-index: -1;
-  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--acc) 26%, transparent), transparent 68%);
-}
-.sk-art {
-  mask: repeating-linear-gradient(to bottom, #000 0 2px, rgba(0, 0, 0, 0.72) 2px 3px);
-  animation: sk-holo 7s ease-in-out infinite;
-}
-@keyframes sk-holo { 50% { opacity: 0.88; } }
+/* The graphic: a thin isometric drawing in ink, with one part in the accent. */
+.sk-art-wrap { position: relative; width: clamp(240px, 26vw, 360px); color: var(--ink); }
 .sk-art .g-line, .sk-art .g-acc { stroke-width: 1.25; }
 .sk-art .g-dim { stroke-opacity: 0.55; }
 .sk-art .g-face { fill-opacity: 0.12; }
 .sk-art .g-face.top { fill-opacity: 0.22; }
 .sk-art .g-face.acc { fill-opacity: 0.36; }
 .sk-art .g-face.acc.top { fill-opacity: 0.5; }
-/* Fiber cables: body (hides what's behind), sheath glow, two strands, a pulse of light running core to tool. */
+/* Fiber cables: body (hides what's behind), a faint sheath, two strands. */
 .sk-fiber path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .sk-fiber .fb-body { stroke: var(--bg); stroke-width: 7; }
-.sk-fiber .fb-sheath { stroke: var(--acc); stroke-width: 6; stroke-opacity: 0.22; }
-.sk-fiber .fb-strand { stroke: var(--acc); stroke-width: 1; stroke-opacity: 0.85; }
-.sk-fiber .fb-pulse { stroke: var(--ink); stroke-width: 2.2; stroke-dasharray: 6 94; animation: fb-run 3.2s linear infinite; }
-@keyframes fb-run { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.sk-fiber .fb-sheath { stroke: var(--muted); stroke-width: 6; stroke-opacity: 0.12; }
+.sk-fiber .fb-strand { stroke: var(--muted); stroke-width: 1; stroke-opacity: 0.8; }
+.sk-fiber .fb-pulse { display: none; }
 .sk-art { width: 100%; height: auto; }
 .sk-title {
   display: flex;
@@ -50,11 +25,8 @@
   font: 700 clamp(1.125rem, 1.6vw, 1.375rem) / 1.1 var(--display);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--acc);
-  text-shadow: 0 0 12px color-mix(in srgb, var(--acc) 40%, transparent);
+  color: var(--ink);
 }
-/* The group's index, as a section number: decorative, so it lives in an attribute. */
-.sk-title::before { content: attr(data-ix); font: 400 0.625rem / 1 var(--mono); letter-spacing: 0.1em; color: var(--muted); text-shadow: none; }
 
 .sk-tools {
   --tile: 112px;
@@ -66,7 +38,7 @@
   padding: 0;
   list-style: none;
 }
-/* A tile: blueprint corner brackets, a part number, the icon floating over an isometric pad, the name. */
+/* A tile: a hairline square, the icon over a small isometric pad, the name. */
 .sk-tool {
   position: relative;
   display: flex;
@@ -77,18 +49,12 @@
   width: var(--tile);
   aspect-ratio: 1;
   padding: 0;
-  border: 1px solid color-mix(in srgb, var(--acc) 34%, transparent);
-  background:
-    linear-gradient(var(--acc), var(--acc)) 0 0 / 8px 1px no-repeat,
-    linear-gradient(var(--acc), var(--acc)) 0 0 / 1px 8px no-repeat,
-    linear-gradient(var(--acc), var(--acc)) 100% 100% / 8px 1px no-repeat,
-    linear-gradient(var(--acc), var(--acc)) 100% 100% / 1px 8px no-repeat,
-    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--acc) 13%, transparent), transparent 70%),
-    var(--bg);
-  color: color-mix(in srgb, var(--acc) 70%, var(--ink));
-  transition: border-color 0.15s, box-shadow 0.15s;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  color: var(--ink);
+  transition: border-color 0.15s;
 }
-/* The whole tile is the button; the tile keeps the frame and the part number. */
+/* The whole tile is the button; the tile keeps the frame. */
 .sk-hit {
   display: flex;
   flex-direction: column;
@@ -105,29 +71,27 @@
   cursor: pointer;
 }
 .sk-hit:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
-.sk-tool.on { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc), 0 0 22px color-mix(in srgb, var(--acc) 40%, transparent); }
-.sk-tool::before { content: attr(data-ix); position: absolute; top: 6px; left: 8px; font: 400 0.5625rem / 1 var(--mono); letter-spacing: 0.06em; color: var(--muted); }
+.sk-tool.on { border-color: var(--acc); }
 .sk-ico { position: relative; display: grid; place-items: start center; width: 64px; height: 58px; }
-.sk-pad { position: absolute; left: 4px; bottom: 0; width: 56px; height: auto; color: color-mix(in srgb, var(--acc) 45%, var(--ink)); }
+.sk-pad { position: absolute; left: 4px; bottom: 0; width: 56px; height: auto; color: var(--muted); }
 .sk-pad .sk-ring { stroke-dasharray: 2 2; }
-.sk-ico > :not(.sk-pad) { position: relative; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--acc) 45%, transparent)); }
+.sk-ico > :not(.sk-pad) { position: relative; }
 /* Two label lines always reserved, so icons line up across a row. */
-.sk-name { min-height: 2.7em; font: 400 0.625rem / 1.35 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink); }
+.sk-name { min-height: 2.7em; font: 400 0.6875rem / 1.35 var(--mono); letter-spacing: 0.02em; color: var(--muted); }
 
 /* Solids paint the page ground under their faces so nearer parts hide farther ones. */
 .glyph .sk-bg { fill: var(--bg); stroke: none; }
 .glyph .sk-af { fill: var(--acc); stroke: none; }
-/* Official logos, retro-styled: drawn in the group's hue with faint scanlines (an alpha mask, so shapes stay exact). */
+/* Official logos, flat in ink. */
 .sk-logo {
   display: block;
   flex: none;
   margin: 3px; /* same box as a glyph, so names line up */
-  fill: var(--acc);
-  mask: repeating-linear-gradient(to bottom, #000 0 1px, rgba(0, 0, 0, 0.6) 1px 2px);
+  fill: var(--ink);
 }
 @media (hover: hover) {
-  .sk-tool:hover { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc), 0 0 18px color-mix(in srgb, var(--acc) 30%, transparent); }
-  .sk-tool:hover .glyph .g-face.acc { fill-opacity: 0.45; }
+  .sk-tool:hover { border-color: var(--muted); }
+  .sk-tool:hover .sk-name { color: var(--ink); }
   .sk-tool:hover .sk-pad .sk-ring { stroke-dasharray: none; }
 }
 
@@ -138,14 +102,13 @@
 .sk-detail {
   text-align: left;
   background: var(--bg);
-  border: 1px solid var(--acc);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 30%, transparent), 0 0 28px -6px color-mix(in srgb, var(--acc) 50%, transparent);
+  border: 1px solid var(--rule);
   animation: sk-open 0.3s ease both;
 }
 @keyframes sk-open { from { opacity: 0; transform: translateY(-6px); } }
-.sk-d-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 12px; border-bottom: 1px solid color-mix(in srgb, var(--acc) 40%, transparent); font: 400 0.6875rem / 1 var(--mono); letter-spacing: 0.06em; color: var(--muted); }
+.sk-d-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 12px; border-bottom: 1px solid var(--rule); font: 400 0.6875rem / 1 var(--mono); letter-spacing: 0.06em; color: var(--muted); }
 .sk-d-bar::before { content: attr(data-t); }
-.sk-d-close { width: 24px; height: 24px; padding: 0; background: none; border: 1px solid color-mix(in srgb, var(--acc) 40%, transparent); color: var(--ink); font: 400 1rem / 1 var(--mono); cursor: pointer; }
+.sk-d-close { width: 24px; height: 24px; padding: 0; background: none; border: 1px solid var(--rule); color: var(--ink); font: 400 1rem / 1 var(--mono); cursor: pointer; }
 .sk-d-close:hover, .sk-d-close:focus-visible { border-color: var(--acc); color: var(--acc); }
 .sk-d-body { display: flex; gap: 22px; align-items: flex-start; padding: 20px 22px 22px; }
 .sk-d-ico {
@@ -154,15 +117,13 @@
   place-items: center;
   width: 96px;
   height: 96px;
-  border: 1px solid color-mix(in srgb, var(--acc) 34%, transparent);
-  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--acc) 18%, transparent), transparent 70%);
-  color: color-mix(in srgb, var(--acc) 70%, var(--ink));
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--acc) 45%, transparent));
+  border: 1px solid var(--rule);
+  color: var(--ink);
 }
 .sk-d-text { min-width: 0; }
-.sk-d-name { margin: 0; font: 700 1.375rem / 1.1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--acc); }
+.sk-d-name { margin: 0; font: 700 1.375rem / 1.1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); }
 .sk-d-about { margin: 8px 0 0; font: 400 0.875rem / 1.55 var(--sans); color: var(--ink); }
-.sk-d-used { display: grid; gap: 6px; margin: 16px 0 0; padding: 14px 0 0; list-style: none; border-top: 1px dashed color-mix(in srgb, var(--acc) 35%, transparent); }
+.sk-d-used { display: grid; gap: 6px; margin: 16px 0 0; padding: 14px 0 0; list-style: none; border-top: 1px solid var(--rule); }
 .sk-d-used::before { content: 'Where I\'ve used it'; font: 400 0.625rem / 1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .sk-d-used button {
   display: grid;
@@ -171,8 +132,8 @@
   align-items: baseline;
   width: 100%;
   padding: 8px 10px;
-  background: color-mix(in srgb, var(--acc) 6%, transparent);
-  border: 1px solid color-mix(in srgb, var(--acc) 25%, transparent);
+  background: none;
+  border: 1px solid var(--rule);
   color: var(--ink);
   font: 400 0.8125rem / 1.4 var(--sans);
   text-align: left;
@@ -180,7 +141,7 @@
 }
 .sk-d-used b { font: 400 0.75rem / 1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--acc); white-space: nowrap; }
 .sk-d-used i { font-style: normal; color: var(--acc); }
-.sk-d-used button:hover, .sk-d-used button:focus-visible { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 12%, transparent); }
+.sk-d-used button:hover, .sk-d-used button:focus-visible { border-color: var(--acc); }
 
 /* When a row can't hold every tool, split it into two even rows (8 -> 4+4, 6 -> 3+3, 5 -> 3+2). */
 @container sk (max-width: 983px) { .sk-tools[data-n='8'] { grid-template-columns: repeat(var(--half), var(--tile)); } }
@@ -198,5 +159,5 @@
   .sk-d-used button { grid-template-columns: 1fr auto; }
   .sk-d-used b { grid-column: 1 / -1; }
   .sk-ico { transform: scale(0.85); }
-  .sk-name { font-size: 0.5625rem; letter-spacing: 0.02em; }
+  .sk-name { font-size: 0.625rem; }
 }

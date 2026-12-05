@@ -39,9 +39,6 @@ export type Category = { id: string; label: string; sym: SymId; hue: Hue; entrie
 export const site = {
   name: 'Evan Li',
   line: 'Systems Engineer and Researcher focusing on Agentic Harnessing, AI Security, and Low Level Computing',
-  // The tagline types out lead + one focus at a time; `line` is the still version (reduced motion, screen readers).
-  lead: 'Systems Engineer and Researcher focusing on',
-  focus: ['Agentic Harnessing', 'AI Security', 'Low Level Computing'],
   meta: ['From Westchester, NY', 'Based in Boston, MA', 'Incoming San Francisco, CA'],
   school: 'Northeastern CS, May 2027',
   url: 'https://www.evanli.org/',
@@ -67,12 +64,12 @@ const ACE_PAPER = {
   href: 'https://arxiv.org/abs/2504.20984',
 };
 
-/** Floating shortcuts on the landing screen. `tab` opens a section below instead of following a link. */
-export type Shortcut = { label: string; file: string; hue: Hue; href?: string; tab?: string };
+/** Shortcuts on the landing screen. `tab` opens a section below instead of following a link. */
+export type Shortcut = { label: string; href?: string; tab?: string };
 export const shortcuts: Shortcut[] = [
-  { label: 'Read my paper', file: 'ace-ndss26.pdf', hue: 'pink', href: ACE_PAPER.href },
-  { label: 'See my resume', file: 'resume.pdf', hue: 'blue', tab: 'resume' },
-  { label: 'See my projects', file: 'projects/', hue: 'violet', tab: 'projects' },
+  { label: 'Read my paper', href: ACE_PAPER.href },
+  { label: 'See my résumé', tab: 'resume' },
+  { label: 'See my projects', tab: 'projects' },
 ];
 
 const work: Category = {
