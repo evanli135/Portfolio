@@ -2,8 +2,21 @@
 .skills { container: sk / inline-size; display: grid; gap: clamp(64px, 7vw, 96px); padding: 24px 0 64px; }
 .sk-group { display: flex; flex-direction: column; align-items: center; text-align: center; }
 
-/* The graphic: a thin isometric drawing in ink, with one part in the accent. */
-.sk-art-wrap { position: relative; width: clamp(240px, 26vw, 360px); color: var(--ink); }
+/* The graphic is a hologram: lit in the accent, a soft bloom, faint scanlines, a projector glow under it.
+   Text around it stays flat, so the glow belongs to the drawing alone. */
+.sk-art-wrap { position: relative; width: clamp(240px, 26vw, 360px); color: color-mix(in srgb, var(--acc) 78%, var(--ink)); filter: var(--holo); }
+.sk-art-wrap::before {
+  content: '';
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  bottom: -4%;
+  height: 18%;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--acc) 18%, transparent), transparent 68%);
+}
+.sk-art { mask: repeating-linear-gradient(to bottom, #000 0 2px, rgba(0, 0, 0, 0.75) 2px 3px); animation: sk-holo 7s ease-in-out infinite; }
+@keyframes sk-holo { 50% { opacity: 0.88; } }
 .sk-art .g-line, .sk-art .g-acc { stroke-width: 1.25; }
 .sk-art .g-dim { stroke-opacity: 0.55; }
 .sk-art .g-face { fill-opacity: 0.12; }
@@ -13,8 +26,8 @@
 /* Fiber cables: body (hides what's behind), a faint sheath, two strands. */
 .sk-fiber path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .sk-fiber .fb-body { stroke: var(--bg); stroke-width: 7; }
-.sk-fiber .fb-sheath { stroke: var(--muted); stroke-width: 6; stroke-opacity: 0.12; }
-.sk-fiber .fb-strand { stroke: var(--muted); stroke-width: 1; stroke-opacity: 0.8; }
+.sk-fiber .fb-sheath { stroke: var(--acc); stroke-width: 6; stroke-opacity: 0.16; }
+.sk-fiber .fb-strand { stroke: var(--acc); stroke-width: 1; stroke-opacity: 0.8; }
 .sk-fiber .fb-pulse { display: none; }
 .sk-art { width: 100%; height: auto; }
 .sk-title {
@@ -25,7 +38,8 @@
   font: 700 clamp(1.125rem, 1.6vw, 1.375rem) / 1.1 var(--display);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--acc);
+  text-shadow: var(--acc-glow);
 }
 
 .sk-tools {
@@ -38,7 +52,7 @@
   padding: 0;
   list-style: none;
 }
-/* A tile: a hairline square, the icon over a small isometric pad, the name. */
+/* A tile: a hairline square with a faint glow, the icon lit over a small isometric pad, the name in plain type. */
 .sk-tool {
   position: relative;
   display: flex;
@@ -50,9 +64,9 @@
   aspect-ratio: 1;
   padding: 0;
   border: 1px solid var(--rule);
-  background: var(--bg);
-  color: var(--ink);
-  transition: border-color 0.15s;
+  background: radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--acc) 9%, transparent), transparent 70%), var(--bg);
+  color: color-mix(in srgb, var(--acc) 78%, var(--ink));
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 /* The whole tile is the button; the tile keeps the frame. */
 .sk-hit {
@@ -71,26 +85,27 @@
   cursor: pointer;
 }
 .sk-hit:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
-.sk-tool.on { border-color: var(--acc); }
+.sk-tool.on { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc), 0 0 18px -4px color-mix(in srgb, var(--acc) 50%, transparent); }
 .sk-ico { position: relative; display: grid; place-items: start center; width: 64px; height: 58px; }
-.sk-pad { position: absolute; left: 4px; bottom: 0; width: 56px; height: auto; color: var(--muted); }
+.sk-pad { position: absolute; left: 4px; bottom: 0; width: 56px; height: auto; color: color-mix(in srgb, var(--acc) 45%, var(--muted)); }
 .sk-pad .sk-ring { stroke-dasharray: 2 2; }
-.sk-ico > :not(.sk-pad) { position: relative; }
+.sk-ico > :not(.sk-pad) { position: relative; filter: var(--holo); }
 /* Two label lines always reserved, so icons line up across a row. */
 .sk-name { min-height: 2.7em; font: 400 0.6875rem / 1.35 var(--mono); letter-spacing: 0.02em; color: var(--muted); }
 
 /* Solids paint the page ground under their faces so nearer parts hide farther ones. */
 .glyph .sk-bg { fill: var(--bg); stroke: none; }
 .glyph .sk-af { fill: var(--acc); stroke: none; }
-/* Official logos, flat in ink. */
+/* Official logos as holograms: the accent, faint scanlines (an alpha mask, so shapes stay exact). */
 .sk-logo {
   display: block;
   flex: none;
   margin: 3px; /* same box as a glyph, so names line up */
-  fill: var(--ink);
+  fill: var(--acc);
+  mask: repeating-linear-gradient(to bottom, #000 0 1px, rgba(0, 0, 0, 0.65) 1px 2px);
 }
 @media (hover: hover) {
-  .sk-tool:hover { border-color: var(--muted); }
+  .sk-tool:hover { border-color: color-mix(in srgb, var(--acc) 60%, transparent); }
   .sk-tool:hover .sk-name { color: var(--ink); }
   .sk-tool:hover .sk-pad .sk-ring { stroke-dasharray: none; }
 }
@@ -118,7 +133,8 @@
   width: 96px;
   height: 96px;
   border: 1px solid var(--rule);
-  color: var(--ink);
+  color: color-mix(in srgb, var(--acc) 78%, var(--ink));
+  filter: var(--holo);
 }
 .sk-d-text { min-width: 0; }
 .sk-d-name { margin: 0; font: 700 1.375rem / 1.1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); }

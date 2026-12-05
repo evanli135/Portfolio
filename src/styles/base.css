@@ -1,4 +1,5 @@
-/* Every color is a token. A quiet phosphor terminal: near-black, grey-green type, one green accent. Light tokens stay for when LIGHT_MODE (layer.tsx) comes back. */
+/* Every color is a token. A phosphor terminal: green-black, high-contrast type, one bright green accent.
+   Glow (--acc-glow, --holo) goes on drawings and short accent labels only, never on body text. Light tokens stay for when LIGHT_MODE (layer.tsx) comes back. */
 :root {
   --bg: #edf1f0;
   --raise: #f7f9f8;
@@ -21,58 +22,72 @@
   --sans: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --hot: #b45309;
   --grid-minor: rgba(11, 26, 30, 0.04);
+  --grid-major: rgba(11, 26, 30, 0.06);
   --glow: none;
+  --acc-glow: none;
+  --holo: none;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #0a0d0c;
-    --raise: #111614;
-    --ink: #e6ebe8;
-    --muted: #8c9993;
-    --rule: rgba(230, 235, 232, 0.13);
-    --acc: #7fd8a4;
-    --acc-soft: rgba(127, 216, 164, 0.1);
-    --hot: #e9a44c;
-    --grid-minor: rgba(230, 235, 232, 0.025);
+    --bg: #020705;
+    --raise: #07110c;
+    --ink: #effcf4;
+    --muted: #a3c2b1;
+    --rule: rgba(120, 255, 180, 0.17);
+    --acc: #4af59e;
+    --acc-soft: rgba(74, 245, 158, 0.1);
+    --hot: #ffb547;
+    --grid-minor: rgba(74, 245, 158, 0.03);
+    --grid-major: rgba(74, 245, 158, 0.05);
     --glow: none;
-    --grain: 0.04;
-    --sky: 0.4;
+    --acc-glow: 0 0 10px rgba(74, 245, 158, 0.45);
+    --holo: drop-shadow(0 0 1px rgba(74, 245, 158, 0.7)) drop-shadow(0 0 12px rgba(74, 245, 158, 0.35));
+    --grain: 0.045;
+    --sky: 0.5;
     --sky-filter: none;
-    --star-teal: #7fd8a4;
-    --star-blue: #c9d6cf;
-    --star-magenta: #c9d6cf;
+    --star-teal: #4af59e;
+    --star-blue: #b6ffd6;
+    --star-magenta: #d8ffe6;
     color-scheme: dark;
   }
 }
 
 :root[data-theme='dark'] {
-  --bg: #0a0d0c;
-  --raise: #111614;
-  --ink: #e6ebe8;
-  --muted: #8c9993;
-  --rule: rgba(230, 235, 232, 0.13);
-  --acc: #7fd8a4;
-  --acc-soft: rgba(127, 216, 164, 0.1);
-  --hot: #e9a44c;
-  --grid-minor: rgba(230, 235, 232, 0.025);
+  --bg: #020705;
+  --raise: #07110c;
+  --ink: #effcf4;
+  --muted: #a3c2b1;
+  --rule: rgba(120, 255, 180, 0.17);
+  --acc: #4af59e;
+  --acc-soft: rgba(74, 245, 158, 0.1);
+  --hot: #ffb547;
+  --grid-minor: rgba(74, 245, 158, 0.03);
+  --grid-major: rgba(74, 245, 158, 0.05);
   --glow: none;
-  --grain: 0.04;
-  --sky: 0.4;
+  --acc-glow: 0 0 10px rgba(74, 245, 158, 0.45);
+  --holo: drop-shadow(0 0 1px rgba(74, 245, 158, 0.7)) drop-shadow(0 0 12px rgba(74, 245, 158, 0.35));
+  --grain: 0.045;
+  --sky: 0.5;
   --sky-filter: none;
-  --star-teal: #7fd8a4;
-  --star-blue: #c9d6cf;
-  --star-magenta: #c9d6cf;
+  --star-teal: #4af59e;
+  --star-blue: #b6ffd6;
+  --star-magenta: #d8ffe6;
   color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* Blueprint: major grid lines only, faint, fixed so they never repaint on scroll. */
 html {
   overflow-x: clip;
-  background: var(--bg);
+  background:
+    linear-gradient(var(--grid-major) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px) 0 0 / 120px 120px,
+    var(--bg);
+  background-attachment: fixed;
 }
 
 body {
@@ -147,7 +162,7 @@ a:hover { color: var(--acc); }
   color: var(--muted);
   transition: color 0.12s;
 }
-.corner-links a:hover, .corner-links a:focus-visible { color: var(--ink); }
+.corner-links a:hover, .corner-links a:focus-visible { color: var(--acc); filter: var(--holo); }
 .corner-links svg { width: 16px; height: 16px; }
 .theme {
   display: grid;
@@ -179,7 +194,8 @@ a:hover { color: var(--acc); }
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
 .brand.shown { opacity: 1; transform: none; pointer-events: auto; }
-.brand:hover { color: var(--acc); }
+.brand { color: var(--acc); text-shadow: var(--acc-glow); }
+.brand:hover { color: var(--ink); }
 
 /* The lens is the cursor. */
 @media (pointer: fine) {
@@ -255,6 +271,8 @@ a:hover { color: var(--acc); }
   --tok-b: rgba(255, 210, 138, 0.07);
   --grid: rgba(255, 210, 138, 0.13);
   --glow: 0 0 6px rgba(255, 181, 71, 0.4);
+  --acc-glow: none;
+  --holo: none;
   color: var(--ink);
   background: var(--bg) radial-gradient(var(--grid) 1px, transparent 1.5px) 0 0 / 14px 14px;
 }

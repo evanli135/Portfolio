@@ -39,10 +39,10 @@ Everything renders twice: the human layer and an amber, `inert`, `aria-hidden` a
 - Dark terminal theme only: `LIGHT_MODE = false` in layer.tsx, mirrored in the index.html inline script. Keep the light code paths.
 - Colors come from CSS tokens in base.css (`--bg --raise --ink --muted --rule --acc --acc-soft --hot`); no new literals.
 - One accent site-wide (`--acc`). `data-hue` stays in data.ts / skills-data.ts but is not drawn. Amber (`--hot`) means denied.
-- No glow, scanlines, typing effects, live readouts, or decorative labels (BRIEF, 2026-12-04).
+- Hologram glow (`--holo` filter, `--acc-glow` text-shadow) and scanlines go on drawings and short accent labels only, never body text. No typing effects, live readouts, or decorative labels (BRIEF, 2026-12-04).
 - Fonts: `--display` (Big Shoulders), `--mono` (Share Tech Mono), `--term` (VT323), `--sans` (IBM Plex Mono).
 - Symbols are custom SVG on `Glyph` with the `g-line / g-face / g-dim / g-acc` classes; isometric via `iso.ts`. Keep them thin, minimal, one accent.
-- Official logos come from `simple-icons` (CC0), drawn flat in ink; draw a glyph when no correct mark exists.
+- Official logos come from `simple-icons` (CC0), drawn in the accent with scanlines; draw a glyph when no correct mark exists.
 - Keep motion calm and honor `prefers-reduced-motion`.
 - Functions <= 60 lines: split into named subcomponents in the same file. Data files must not define components (react-refresh lint).
 - Comments: one line, why/what-not-obvious only. `TODO(evan)` marks copy Evan must confirm.
