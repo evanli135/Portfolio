@@ -276,6 +276,18 @@ store.close()`,
       links: [{ label: 'GitHub', href: 'https://github.com/evanli135/andal' }],
     },
     {
+      title: 'Coats of Arms',
+      file: 'coats-of-arms/',
+      sym: 'board',
+      org: 'Turn-Based Strategy Game',
+      body: [
+        p('A 2D turn-based war simulator in C++17 and Raylib, built around resources: cities, construction, unit training, and a spirits and magic system.'),
+        p('Units move by Dijkstra pathfinding over terrain costs and see through fog of war by their own sight range. Game state, input, and rendering are split model-view-controller.'),
+      ],
+      tags: ['C++17', 'Raylib', 'Valgrind'],
+      links: [{ label: 'GitHub', href: 'https://github.com/evanli135/CoatsOfArms' }],
+    },
+    {
       title: 'Tarbar',
       file: 'tarbar/',
       sym: 'hive',

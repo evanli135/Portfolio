@@ -130,3 +130,16 @@ export function Paper({ size }: P) {
     </Glyph>
   );
 }
+
+/** Coats of Arms: a strategy board, a city tower and a unit on it, the tile it can reach lit. */
+export function Board({ size }: P) {
+  return (
+    <Glyph size={size}>
+      <Face p={[[0, 0, 0], [12, 0, 0], [12, 12, 0], [0, 12, 0]]} top />
+      <Wire p={[3, 6, 9].flatMap((k): P3[][] => [[[k, 0, 0], [k, 12, 0]], [[0, k, 0], [12, k, 0]]])} tone="dim" />
+      <Face p={[[6, 3, 0], [9, 3, 0], [9, 6, 0], [6, 6, 0]]} top acc />
+      <Box at={[0.75, 3.75, 0]} s={[1.5, 1.5, 6]} />
+      <Box at={[3.75, 6.75, 0]} s={[1.5, 1.5, 2.5]} acc="top" />
+    </Glyph>
+  );
+}
