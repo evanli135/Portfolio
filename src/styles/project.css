@@ -16,7 +16,7 @@
   display: grid;
   place-items: center;
   height: 44px;
-  color: color-mix(in srgb, var(--acc) 78%, var(--ink));
+  color: var(--acc);
   filter: var(--holo);
 }
 .ft-name { font: 600 0.875rem / 1.5 var(--sans); color: var(--ink); }

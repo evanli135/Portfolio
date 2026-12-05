@@ -4,7 +4,7 @@
 
 /* The graphic is a hologram: lit in the accent, a soft bloom, faint scanlines, a projector glow under it.
    Text around it stays flat, so the glow belongs to the drawing alone. */
-.sk-art-wrap { position: relative; width: clamp(240px, 26vw, 360px); color: color-mix(in srgb, var(--acc) 78%, var(--ink)); filter: var(--holo); }
+.sk-art-wrap { position: relative; width: clamp(240px, 26vw, 360px); color: var(--acc); filter: var(--holo); }
 .sk-art-wrap::before {
   content: '';
   position: absolute;
@@ -18,11 +18,11 @@
 .sk-art { mask: repeating-linear-gradient(to bottom, #000 0 2px, rgba(0, 0, 0, 0.75) 2px 3px); animation: sk-holo 7s ease-in-out infinite; }
 @keyframes sk-holo { 50% { opacity: 0.88; } }
 .sk-art .g-line, .sk-art .g-acc { stroke-width: 1.25; }
-.sk-art .g-dim { stroke-opacity: 0.55; }
-.sk-art .g-face { fill-opacity: 0.12; }
-.sk-art .g-face.top { fill-opacity: 0.22; }
-.sk-art .g-face.acc { fill-opacity: 0.36; }
-.sk-art .g-face.acc.top { fill-opacity: 0.5; }
+.sk-art .g-dim { stroke-opacity: 0.65; }
+.sk-art .g-face { fill-opacity: 0.16; }
+.sk-art .g-face.top { fill-opacity: 0.28; }
+.sk-art .g-face.acc { fill-opacity: 0.44; }
+.sk-art .g-face.acc.top { fill-opacity: 0.58; }
 /* Fiber cables: body (hides what's behind), a faint sheath, two strands. */
 .sk-fiber path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .sk-fiber .fb-body { stroke: var(--bg); stroke-width: 7; }
@@ -65,7 +65,7 @@
   padding: 0;
   border: 1px solid var(--rule);
   background: radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--acc) 9%, transparent), transparent 70%), var(--bg);
-  color: color-mix(in srgb, var(--acc) 78%, var(--ink));
+  color: var(--acc);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 /* The whole tile is the button; the tile keeps the frame. */
@@ -87,7 +87,7 @@
 .sk-hit:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 .sk-tool.on { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc), 0 0 18px -4px color-mix(in srgb, var(--acc) 50%, transparent); }
 .sk-ico { position: relative; display: grid; place-items: start center; width: 64px; height: 58px; }
-.sk-pad { position: absolute; left: 4px; bottom: 0; width: 56px; height: auto; color: color-mix(in srgb, var(--acc) 45%, var(--muted)); }
+.sk-pad { position: absolute; left: 4px; bottom: 0; width: 56px; height: auto; color: color-mix(in srgb, var(--acc) 65%, var(--muted)); }
 .sk-pad .sk-ring { stroke-dasharray: 2 2; }
 .sk-ico > :not(.sk-pad) { position: relative; filter: var(--holo); }
 /* Two label lines always reserved, so icons line up across a row. */
@@ -133,7 +133,7 @@
   width: 96px;
   height: 96px;
   border: 1px solid var(--rule);
-  color: color-mix(in srgb, var(--acc) 78%, var(--ink));
+  color: var(--acc);
   filter: var(--holo);
 }
 .sk-d-text { min-width: 0; }
