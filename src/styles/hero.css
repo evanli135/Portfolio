@@ -9,7 +9,7 @@
   overflow: hidden;
 }
 
-/* The right column: the tagline, then the shortcuts. */
+/* The right column: the tagline, then the floating shortcuts. */
 .hero-side {
   grid-area: 1 / 2 / 3 / 3;
   align-self: start;
@@ -22,27 +22,70 @@
   z-index: 1; /* above the field's bands */
 }
 .line {
-  max-width: 24ch; /* in ch, so the wrap is the same at every size; no line ends near the edge, where the two layers would wrap apart */
+  max-width: 23.5ch; /* in ch, so the wrap is the same at every size; no line ends near the edge, where the two layers would wrap apart */
   margin: 0;
-  font: 400 clamp(1.25rem, 2vw, 1.75rem) / 1.35 var(--sans);
+  font: 400 clamp(1.7rem, 3.5vw, 3.4rem) / 1 var(--term);
   color: var(--ink);
 }
+/* A message printed at a prompt: a small header, then the line. Only the prompt, typed phrase and cursor glow. */
+.line-head {
+  display: block;
+  margin-bottom: 0.7rem;
+  padding-top: 5px;
+  border-top: 1px solid var(--rule);
+  font: 400 0.625rem / 1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+/* The prompt hangs in the margin so wrapped lines align under the text. */
+.line-body { display: block; padding-left: 2ch; text-indent: -2ch; }
+/* Typing: every full variant sits invisibly in the same cell, so the box is always the tallest one. */
+.line-stack { display: grid; }
+.line-stack > * { grid-area: 1 / 1; }
+.line-ghost { visibility: hidden; }
+.line-ghost::before { content: '$ ' attr(data-t) '\00a0\00a0'; }
+.typed { color: var(--acc); text-shadow: var(--acc-glow); }
+.prompt { display: inline-block; width: 1ch; margin-right: 1ch; text-indent: 0; color: var(--acc); text-shadow: var(--acc-glow); }
+.cursor {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.8em;
+  margin-left: 0.2em;
+  vertical-align: -0.05em;
+  background: var(--acc);
+  box-shadow: var(--acc-glow);
+  animation: cursor-blink 1.1s steps(1) infinite;
+}
+@keyframes cursor-blink { 50% { opacity: 0; } }
 
-/* Shortcuts: three plain links under the line. */
-.shortcuts { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: clamp(18px, 2.6vh, 28px); }
+/* Shortcuts: three small windows that float, out of step with each other. */
+.shortcuts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(20px, 3vh, 32px); }
 .sc {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   padding: 0;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--rule);
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent);
+  box-shadow: 0 10px 24px -8px var(--bg);
   color: var(--ink);
-  font: 400 clamp(0.875rem, 1vw, 0.9375rem) / 1.6 var(--sans);
+  font: 400 clamp(0.75rem, 0.95vw, 0.875rem) / 1 var(--mono);
+  text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: color 0.12s, border-color 0.12s;
+  animation: sc-float 4.4s ease-in-out calc(var(--i) * -1.5s) infinite;
+  transition: border-color 0.12s, box-shadow 0.12s;
 }
-.sc { border-bottom-color: color-mix(in srgb, var(--acc) 45%, transparent); }
-.sc:hover, .sc:focus-visible { color: var(--acc); border-color: var(--acc); text-shadow: var(--acc-glow); }
+.sc-bar { display: flex; align-items: center; gap: 0.6em; padding: 0.45em 0.7em; border-bottom: 1px solid var(--rule); font-size: 0.75em; letter-spacing: 0.06em; color: var(--muted); }
+.sc-bar::before { content: ''; width: 0.6em; height: 0.6em; background: var(--acc); }
+.sc-bar::after { content: attr(data-t); }
+.sc-label { padding: 0.75em 0.9em 0.8em; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.sc-arrow { color: var(--acc); }
+.sc:hover, .sc:focus-visible { border-color: var(--acc); box-shadow: 0 10px 24px -8px var(--bg), 0 0 18px -4px color-mix(in srgb, var(--acc) 45%, transparent); }
+.sc:hover .sc-label, .sc:focus-visible .sc-label { color: var(--acc); text-shadow: var(--acc-glow); }
+@keyframes sc-float { 50% { transform: translateY(-2px); } }
+
 /* The window. Its border box is the boundary the field's traffic stops at. */
 .fence {
   grid-area: 2 / 1 / 4 / 2;
@@ -58,8 +101,10 @@
 
 .win-bar {
   position: relative;
+  z-index: 2; /* the name's tall line box overlaps it; keep the readouts hit-testable for the lens */
   display: flex;
   align-items: center;
+  gap: 1.1em;
   height: 2.4em;
   padding: 0 0.9em;
   overflow: hidden;
@@ -70,7 +115,13 @@
   white-space: nowrap;
   color: var(--muted);
 }
-.win-title { color: var(--muted); }
+.win-bar > .glyph { color: var(--acc); }
+.win-title { color: var(--ink); }
+.win-sep { margin: 0 0.4em; color: var(--muted); }
+.win-read { display: flex; gap: 1.4em; margin-left: auto; }
+.win-read b { font-weight: 400; color: var(--acc); font-variant-numeric: tabular-nums; }
+.win-read .vp { display: inline-block; min-width: 9ch; }
+.win-ctl { display: flex; gap: 0.7em; opacity: 0.4; }
 
 /* One margin, measured from the ink: each side subtracts the letters' own bearing. */
 .screen {
@@ -166,7 +217,10 @@
 @media (max-width: 640px) {
   .hero { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto auto; padding-top: 18px; }
   .hero-side { grid-area: 2 / 1; align-self: end; justify-self: start; margin: 0 0 28px; }
+  .shortcuts { gap: 8px; }
+  .sc { font-size: 0.6875rem; }
   .fence { grid-area: 4 / 1; justify-self: start; --name: 43vw; --cf: 0.5625rem; }
+  .win-read .opt, .win-ctl { display: none; }
   .hero-meta { flex-direction: column; }
   .hero-meta > span { padding: 0.35em 0.9em; border-right: 0; }
   .fkeys { --fk: 0.625rem; gap: 0.35em; padding: 0.5em; }

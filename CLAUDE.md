@@ -13,7 +13,8 @@ src/layer.tsx            LayerCtx (human | agent), SharedCtx (tab, diagram phase
 src/App.tsx              Renders the page twice (human + agent layers), routes, theme.
 src/pages/               Home (Hero + Journey), NotFound.
 src/components/
-  Hero.tsx               Name window; hero/Chrome.tsx (title bar, section keys), hero/Shortcuts.tsx (three links).
+  Hero.tsx               Name window and typing tagline; hero/Chrome.tsx (title bar with live readouts, section keys),
+                         hero/Shortcuts.tsx (three floating windows), hero/typing.ts and hero/live.ts (shared timers).
   Field.tsx              Packet pipeline around the hero: bytes → asm → syscall → intent, checked at the fence.
   Journey.tsx            File-tree index + tab panels; the Skills tab renders Skills.tsx.
   Project.tsx            A project's figure (screenshot or README code) and its feature bullets with symbols.
@@ -39,7 +40,7 @@ Everything renders twice: the human layer and an amber, `inert`, `aria-hidden` a
 - Dark terminal theme only: `LIGHT_MODE = false` in layer.tsx, mirrored in the index.html inline script. Keep the light code paths.
 - Colors come from CSS tokens in base.css (`--bg --raise --ink --muted --rule --acc --acc-soft --hot`); no new literals.
 - One accent site-wide (`--acc`). `data-hue` stays in data.ts / skills-data.ts but is not drawn. Amber (`--hot`) means denied.
-- Hologram glow (`--holo` filter, `--acc-glow` text-shadow) and scanlines go on drawings and short accent labels only, never body text. No typing effects, live readouts, or decorative labels (BRIEF, 2026-12-04).
+- Hologram glow (`--holo` filter, `--acc-glow` text-shadow) and scanlines go on drawings and short accent labels only, never body text. The homepage's terminal motion (typing tagline, blinking cursor, live title-bar readouts, floating shortcut windows) is back; keep it to the hero, and no other decorative labels (BRIEF, 2026-12-04).
 - Fonts: `--display` (Big Shoulders), `--mono` (Share Tech Mono), `--term` (VT323), `--sans` (IBM Plex Mono).
 - Symbols are custom SVG on `Glyph` with the `g-line / g-face / g-dim / g-acc` classes; isometric via `iso.ts`. Keep them thin, minimal, one accent.
 - Official logos come from `simple-icons` (CC0), drawn in the accent with scanlines; draw a glyph when no correct mark exists.

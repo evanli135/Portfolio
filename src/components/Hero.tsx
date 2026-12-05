@@ -5,6 +5,7 @@ import { AgentOnly, Text } from './Text';
 import { Field } from './Field';
 import { FnKeys, TitleBar } from './hero/Chrome';
 import { Shortcuts } from './hero/Shortcuts';
+import { useTyped } from './hero/typing';
 import portrait from '../assets/portrait.jpg';
 
 /** What an agent reading this page would tally. Counted from the human layer, never typed in. */
@@ -21,12 +22,41 @@ function PageFacts() {
   return <AgentOnly className="facts">{facts}</AgentOnly>;
 }
 
-/** The one line under the name. */
+/** The tagline as a line printed at a prompt. Its last phrase types, deletes, and cycles through his focus areas. */
 function Tagline() {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   return (
     <p className="line" data-prov="trusted" data-prov-label="the one line that explains itself">
-      <Text>{site.line}</Text>
+      <span className="line-head" aria-hidden="true">motd</span>
+      {still ? (
+        <span className="line-body">
+          <span className="prompt" aria-hidden="true">$</span>
+          <Text>{site.line}</Text>
+          <span className="cursor" aria-hidden="true" />
+        </span>
+      ) : (
+        <>
+          <span className="sr-only">{site.line}</span>
+          <Typing />
+        </>
+      )}
     </p>
+  );
+}
+
+/** Ghosts of every full line hold the tallest wrap, so the hero never jumps as the phrase changes. */
+function Typing() {
+  const typed = useTyped();
+  return (
+    <span className="line-stack" aria-hidden="true">
+      {site.focus.map((f) => <span key={f} className="line-body line-ghost" data-t={`${site.lead} ${f}`} />)}
+      <span className="line-body">
+        <span className="prompt">$</span>
+        <Text>{site.lead}</Text>{' '}
+        <span className="typed"><Text>{typed}</Text></span>
+        <span className="cursor" />
+      </span>
+    </span>
   );
 }
 
