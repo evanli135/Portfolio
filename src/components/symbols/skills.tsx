@@ -177,16 +177,18 @@ function Net() {
   );
 }
 
-/** AI Security: a model caged in its sandbox on a slab, a guard wall in front, and a probe stopped at the wall. */
+/** AI Security: defense in depth. A model core inside two nested sandbox cages on a slab. */
 function Sec() {
   return (
     <g>
-      <Block at={[-28, -22, 0]} s={[50, 44, 2]} />
-      <Plate at={[-16, -14, 2]} w={22} d={22} c="g-dim" />
-      <Frame at={[-16, -14, 2]} s={[22, 22, 18]}><Block at={[-10, -8, 2]} s={[10, 10, 10]} acc /></Frame>
-      <Block at={[12, -18, 2]} s={[3, 36, 9]} />
-      <Line pts={[[40, 4, 10], [15, 4, 7]]} c="g-acc" />
-      <Dot p={[15, 4, 7]} r={1.4} acc />
+      <Block at={[-26, -26, 0]} s={[52, 52, 2]} />
+      <Plate at={[-20, -20, 2]} w={40} d={40} c="g-dim" />
+      <Frame at={[-20, -20, 2]} s={[40, 40, 26]}>
+        <Plate at={[-12, -12, 2]} w={24} d={24} c="g-dim" />
+        <Frame at={[-12, -12, 2]} s={[24, 24, 17]}>
+          <Block at={[-5.5, -5.5, 2]} s={[11, 11, 10]} acc />
+        </Frame>
+      </Frame>
     </g>
   );
 }
@@ -212,13 +214,13 @@ function Lang() {
 // Each scene's ground center in the 140x100 view and its scale, fitted from its measured bounds so all fill the frame alike.
 const SCENES: Record<DisplayId, [() => React.ReactElement, number, number, number]> = {
   lang: [Lang, 70, 66.3, 1.67], harness: [Harness, 69.9, 51.5, 1.52], os: [Os, 71.1, 62.7, 1.21],
-  net: [Net, 69.9, 54.5, 1.5], sec: [Sec, 73.6, 59, 1.38],
+  net: [Net, 69.9, 54.5, 1.5], sec: [Sec, 70, 62.8, 1.16],
 };
 const LABELS: Record<DisplayId, string> = {
   harness: 'An agent core on a guard disc with three tool blocks',
   os: 'A kernel slab with a tower of stack frames and a process jailed in a sandbox cage',
   net: 'A host and a database joined by a tunnel',
-  sec: 'A model caged in a sandbox behind a guard wall, a probe stopped at the wall',
+  sec: 'A model core inside two nested sandbox cages on a slab',
   lang: 'Source, IR and binary sheets stacked, each compiling to the one below',
 };
 

@@ -108,14 +108,21 @@ export const toolInfo: Record<ToolIconId, { about: string; used?: Use[] }> = {
   mcp: { about: 'Model Context Protocol: an open standard for connecting agents to tools and data.', used: [
     { ...KEYSIGHT, what: 'Unified MCP orchestration layer across BreakingPoint and CyPerf' }] },
   a2a: { about: 'Agent2Agent: an open protocol for agents to discover each other and hand off tasks.' },
-  anthropic: { about: "Anthropic's SDK for calling Claude models, with tool use and streaming." },
-  pydantic: { about: 'Data validation from Python type hints, for typed tool inputs and model outputs.' },
+  anthropic: { about: "Anthropic's SDK for calling Claude models, with tool use and streaming.", used: [
+    { ...KEYSIGHT, what: 'LLM integration for the MCP orchestration layer' },
+    { ...VESTMARK, what: 'LLM integration for the financial agents' },
+    { ...KHOURY, what: "LLM integration for ACE's planner and apps" }] }, // TODO(evan): confirm what each integration served
+  pydantic: { about: 'Data validation from Python type hints, for typed tool inputs and model outputs.', used: [
+    { ...KEYSIGHT, what: 'Typed schemas for the MCP tools' }, // TODO(evan): confirm detail
+    { ...KHOURY, what: "Typed schemas for ACE's plans and app calls" }] }, // TODO(evan): confirm detail
   langchain: { about: 'Framework for composing LLM calls, tools, retrieval, and agents.', used: [
     { ...KHOURY, what: "ACE's context management, abstract planning, and sandboxed execution" }] },
   mastra: { about: 'TypeScript framework for agents, workflows, and agent memory.', used: [
     { ...VESTMARK, what: 'Working memory for financial agents' }] },
-  faiss: { about: "Meta's library for fast similarity search over dense vectors." },
-  chroma: { about: 'Open-source embedding database for retrieval.' },
+  faiss: { about: "Meta's library for fast similarity search over dense vectors.", used: [
+    { ...KHOURY, what: 'Vector search for the agent systems under test' }] }, // TODO(evan): confirm detail
+  chroma: { about: 'Open-source embedding database for retrieval.', used: [
+    { ...KEYSIGHT, what: "Embedding store for the MCP server's RAG pipelines" }] },
   mem0: { about: 'A memory layer that gives agents long-term memory across sessions.' },
   otel: { about: 'Vendor-neutral standard for traces, metrics, and logs.', used: [
     { ...VESTMARK, what: 'Agent observability for financial agents' }] },
@@ -123,16 +130,21 @@ export const toolInfo: Record<ToolIconId, { about: string; used?: Use[] }> = {
   bedrock: { about: "AWS's configurable safeguards for LLM apps: denied topics, content filters, PII redaction.", used: [
     { ...VESTMARK, what: 'Guardrails policies for financial agents' }] },
   nemo: { about: "NVIDIA's open-source toolkit for programmable rails around LLM conversations." },
-  sast: { about: 'Static application security testing: finding vulnerabilities in source code without running it.' },
+  sast: { about: 'Static application security testing: finding vulnerabilities in source code without running it.', used: [
+    { ...KHOURY, what: 'Static analysis in the security research' }] }, // TODO(evan): confirm detail
   sandbox: { about: 'A sandbox platform for running untrusted, AI-generated code in isolated environments.' },
   promptfoo: { about: 'Open-source test runner for evaluating and red-teaming LLM apps.' },
   garak: { about: 'LLM vulnerability scanner that probes models for jailbreaks, injection, and leakage.' },
 
-  postgres: { about: 'Open-source relational database, standards-minded and extensible.' },
-  sqlite: { about: 'A whole SQL database in one file, embedded in the app, no server.' },
+  postgres: { about: 'Open-source relational database, standards-minded and extensible.', used: [
+    { ...VESTMARK, what: 'The database behind the TypeScript repository layer' }] }, // TODO(evan): confirm detail
+  sqlite: { about: 'A whole SQL database in one file, embedded in the app, no server.', used: [
+    { ...KEYSIGHT, what: 'Agentic data retrieval' }] }, // TODO(evan): Evan named the use, not the place; Keysight is a guess
   redis: { about: 'In-memory key-value store for caches, queues, and fast shared state.' },
-  tcpip: { about: "The internet's core protocols: IP routes packets, TCP turns them into a reliable stream." },
-  dns: { about: "The internet's naming system: it resolves host names to addresses." },
+  tcpip: { about: "The internet's core protocols: IP routes packets, TCP turns them into a reliable stream.", used: [
+    { ...KEYSIGHT, what: 'Network test provisioning on BreakingPoint and CyPerf' }] }, // TODO(evan): confirm detail
+  dns: { about: "The internet's naming system: it resolves host names to addresses.", used: [
+    { ...KEYSIGHT, what: 'Network test provisioning on BreakingPoint and CyPerf' }] }, // TODO(evan): confirm detail
   wireshark: { about: 'Packet capture and protocol analyzer.', used: [
     { ...KEYSIGHT, what: 'Packet inspection of test traffic' }] }, // TODO(evan): confirm detail
   acl: { about: 'Ordered allow and deny rules on routers, switches, and firewalls.', used: [
@@ -142,6 +154,7 @@ export const toolInfo: Record<ToolIconId, { about: string; used?: Use[] }> = {
 
   asm: { about: 'The instruction set of 64-bit Intel and AMD processors, read and written by hand.' },
   bash: { about: 'The standard Unix shell and its scripting language.', used: [
+    { ...VESTMARK, what: 'General scripting' },
     { ...KHOURY, what: 'Scripted and ran the security experiments' }] }, // TODO(evan): confirm detail
   docker: { about: 'Packages software into containers that share the host kernel but run isolated.', used: [
     { ...VESTMARK, what: 'Containerized the agent harness services' }, // TODO(evan): confirm detail
