@@ -3,8 +3,8 @@ import { Block, Cyl, Dot, Frame, Line, Plate, Ring, Tube } from './skills';
 import type { ToolIconId } from '../../skills-data';
 // Official logos: path data from simple-icons (CC0); the marks themselves are trademarks of their owners.
 import {
-  siAnthropic, siC, siCplusplus, siDocker, siGnubash, siLangchain, siModelcontextprotocol, siMysql, siNvidia, siOpentelemetry,
-  siPostgresql, siPydantic, siPython, siQemu, siRedis, siRust, siTypescript, siWireshark,
+  siAnthropic, siC, siCplusplus, siDocker, siGnubash, siLangchain, siModelcontextprotocol, siNvidia, siOpentelemetry,
+  siPostgresql, siPydantic, siPython, siQemu, siRedis, siRust, siSqlite, siTypescript, siWireshark,
   type SimpleIcon,
 } from 'simple-icons';
 
@@ -75,7 +75,7 @@ const LOGOS: Partial<Record<ToolIconId, SimpleIcon>> = {
   python: siPython, rust: siRust, c: siC, cpp: siCplusplus, ts: siTypescript,
   mcp: siModelcontextprotocol, anthropic: siAnthropic, pydantic: siPydantic, langchain: siLangchain, otel: siOpentelemetry,
   nemo: siNvidia,
-  postgres: siPostgresql, mysql: siMysql, redis: siRedis, wireshark: siWireshark,
+  postgres: siPostgresql, sqlite: siSqlite, redis: siRedis, wireshark: siWireshark,
   bash: siGnubash, docker: siDocker, qemu: siQemu,
 };
 

@@ -6,7 +6,7 @@ export type ToolIconId =
   | 'python' | 'rust' | 'c' | 'cpp' | 'ts' | 'sql'
   | 'mcp' | 'a2a' | 'anthropic' | 'pydantic' | 'langchain' | 'mastra' | 'faiss' | 'chroma' | 'mem0' | 'otel'
   | 'bedrock' | 'nemo' | 'sast' | 'sandbox' | 'promptfoo' | 'garak'
-  | 'postgres' | 'mysql' | 'redis' | 'tcpip' | 'dns' | 'wireshark' | 'acl' | 'scapy' | 'ipsec'
+  | 'postgres' | 'sqlite' | 'redis' | 'tcpip' | 'dns' | 'wireshark' | 'acl' | 'scapy' | 'ipsec'
   | 'asm' | 'bash' | 'docker' | 'valgrind' | 'qemu' | 'cgroups' | 'libfuzzer';
 
 import type { Hue } from './data';
@@ -59,7 +59,7 @@ export const skillGroups: SkillGroup[] = [
     title: 'Databases/Networks',
     summary: 'Where the data sits, and what crosses the wire to reach it.',
     tools: [
-      tool('PostgreSQL', 'postgres'), tool('MySQL', 'mysql'), tool('Redis', 'redis'), tool('TCP/IP', 'tcpip'), tool('DNS', 'dns'),
+      tool('PostgreSQL', 'postgres'), tool('SQLite', 'sqlite'), tool('Redis', 'redis'), tool('TCP/IP', 'tcpip'), tool('DNS', 'dns'),
       tool('Wireshark', 'wireshark'), tool('ACLs', 'acl'), tool('Scapy', 'scapy'), tool('IPsec', 'ipsec'),
     ],
   },
@@ -129,7 +129,7 @@ export const toolInfo: Record<ToolIconId, { about: string; used?: Use[] }> = {
   garak: { about: 'LLM vulnerability scanner that probes models for jailbreaks, injection, and leakage.' },
 
   postgres: { about: 'Open-source relational database, standards-minded and extensible.' },
-  mysql: { about: 'Widely deployed open-source relational database.' },
+  sqlite: { about: 'A whole SQL database in one file, embedded in the app, no server.' },
   redis: { about: 'In-memory key-value store for caches, queues, and fast shared state.' },
   tcpip: { about: "The internet's core protocols: IP routes packets, TCP turns them into a reliable stream." },
   dns: { about: "The internet's naming system: it resolves host names to addresses." },
