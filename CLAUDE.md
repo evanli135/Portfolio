@@ -17,6 +17,7 @@ src/components/
                          hero/Shortcuts.tsx (three floating windows), hero/typing.ts and hero/live.ts (shared timers).
   Field.tsx              Packet pipeline around the hero: bytes → asm → syscall → intent, checked at the fence.
   Journey.tsx            File-tree index + tab panels; the Skills tab renders Skills.tsx.
+  Timeline.tsx           Work tab's first panel: each role's months (Entry.span) as bars on one line, the month axis.
   Project.tsx            A project's figure (screenshot or README code) and its feature bullets with symbols.
   Corner.tsx             Fixed icon links (top right) and the brand that appears after the hero.
   Lens.tsx               Cursor lens that reveals the agent layer on the landing screen.
@@ -25,7 +26,7 @@ src/components/
   symbols/               Custom SVG symbols: Glyph primitive, iso.ts (isometric helpers), parts, sections,
                          entries, subjects, features (project bullets), skills (group scenes), tools (simple-icons logos + drawn glyphs).
 src/diagrams/            Work-entry diagrams: Diagram.tsx renderer, specs.ts coordinates.
-src/styles/              base.css (tokens, layers, corner, glyph classes), hero, field, journey, skills. Imported by index.css.
+src/styles/              base.css (tokens, layers, corner, glyph classes), hero, field, journey, skills, project, timeline. Imported by index.css.
 scripts/render-brand.mjs brand/*.svg → public/*.png (`npm run brand`).
 ```
 

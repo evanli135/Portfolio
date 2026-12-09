@@ -159,8 +159,11 @@
 .sk-d-used i { font-style: normal; color: var(--acc); }
 .sk-d-used button:hover, .sk-d-used button:focus-visible { border-color: var(--acc); }
 
-/* When a row can't hold every tool, split it into two even rows (8 -> 4+4, 6 -> 3+3, 5 -> 3+2). */
+/* When a row can't hold every tool (n tiles need 124n - 12px), split it into two even rows (10 -> 5+5, 9 -> 5+4, 7 -> 4+3, 6 -> 3+3). */
+@container sk (max-width: 1231px) { .sk-tools[data-n='10'] { grid-template-columns: repeat(var(--half), var(--tile)); } }
+@container sk (max-width: 1107px) { .sk-tools[data-n='9'] { grid-template-columns: repeat(var(--half), var(--tile)); } }
 @container sk (max-width: 983px) { .sk-tools[data-n='8'] { grid-template-columns: repeat(var(--half), var(--tile)); } }
+@container sk (max-width: 859px) { .sk-tools[data-n='7'] { grid-template-columns: repeat(var(--half), var(--tile)); } }
 @container sk (max-width: 731px) { .sk-tools[data-n='6'] { grid-template-columns: repeat(var(--half), var(--tile)); } }
 @container sk (max-width: 607px) { .sk-tools[data-n='5'] { grid-template-columns: repeat(var(--half), var(--tile)); } }
 

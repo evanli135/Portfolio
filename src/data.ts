@@ -24,7 +24,11 @@ export type Entry = {
   links?: Link[];
   tags?: string[]; // small mono chips under the text
   pdf?: { src: string; title: string }; // shown inline in a viewer
+  span?: Span; // a role's months, for the Work timeline
 };
+
+/** A role on the Work timeline: first and last month (YYYY-MM, inclusive), a short name, and its kind. */
+export type Span = { from: string; to: string; short: string; kind: 'Internship' | 'Co-op' };
 
 /** A feature bullet. `phase` ties it to a phrase in the body, so hovering either lights both. */
 export type Feature = { sym: SymId; name: string; detail: string; phase?: string };
@@ -87,6 +91,7 @@ const work: Category = {
       sym: 'chassis',
       org: 'Keysight Technologies',
       meta: 'Jun to Aug 2026 · Calabasas, CA',
+      span: { from: '2026-06', to: '2026-08', short: 'Keysight', kind: 'Internship' },
       diagram: 'keysight',
       body: [
         p('Network test chassis are physical, shared, and can flood a lab, so an agent driving them needs a guarded interface.'),
@@ -108,19 +113,20 @@ const work: Category = {
       sym: 'ledger',
       org: 'Vestmark',
       meta: 'Jan to Jun 2026 · Cambridge, MA',
+      span: { from: '2026-01', to: '2026-06', short: 'Vestmark', kind: 'Co-op' },
       diagram: 'vestmark',
       body: [
         p('Financial services agents read outside news, keep working memory, and sit next to client data.'),
         [
-          t('Implemented '),
-          t('news ingestion', 'ingest'),
+          t('Engineered '),
+          t('Bedrock Guardrails policies', 'guard'),
           t(', '),
-          t('guardrails', 'guard'),
+          t('news ingestion jobs', 'ingest'),
           t(', '),
-          t('working memory', 'memory'),
+          t('Mastra working memory', 'memory'),
           t(', and '),
-          t('telemetry', 'telemetry'),
-          t(' for the agent harness, and '),
+          t('OpenTelemetry', 'telemetry'),
+          t(' for financial agents, and '),
           t('restructured the TypeScript repository layer', 'repo'),
           t(' with parallel, rewritten SQL queries.'),
         ],
@@ -133,6 +139,7 @@ const work: Category = {
       sym: 'lattice',
       org: 'Khoury Network and Distributed Systems Security Lab',
       meta: 'Jan to Jun 2025 · Boston, MA',
+      span: { from: '2025-01', to: '2025-06', short: 'Khoury NDS2 Lab', kind: 'Co-op' },
       diagram: 'ace',
       body: [
         p('Apps installed into an LLM agent can hijack it, through a poisoned description while it plans or a poisoned output while it runs.'),
@@ -144,7 +151,7 @@ const work: Category = {
           t('maps it onto installed apps and statically checks it against lattice-based confidentiality policies', 'concrete'),
           t(', then '),
           t('executes it with data and capability barriers between apps', 'execute'),
-          t('. Built in Python, Docker, and LangChain.'),
+          t('. Built on sockets, Python, Docker, and LangChain, with sandboxed execution.'),
         ],
         p('It blocked 100% of the evaluated prompt injections on InjecAgent.'),
       ],
@@ -156,6 +163,7 @@ const work: Category = {
       sym: 'query',
       org: 'Matrix Origin',
       meta: 'Jul to Sep 2024 · San Francisco, CA',
+      span: { from: '2024-07', to: '2024-09', short: 'Matrix Origin', kind: 'Internship' },
       diagram: 'matrix',
       body: [
         p('A model that turns a plain-English question into SQL is easy to demo and hard to trust.'),

@@ -6,6 +6,7 @@ import { useId, useLayer, useShared } from '../layer';
 import { Features, ProjectFigure } from './Project';
 import { Text } from './Text';
 import { Skills } from './Skills';
+import { Timeline } from './Timeline';
 import { Cursor, Sym } from './symbols/sections';
 
 // A pinned index drawn as a file tree; the open section's entries scroll as a normal page, one file panel each.
@@ -312,6 +313,7 @@ export function Journey() {
 
       <div className="j-main" id={id('j-panel')} role="tabpanel" aria-labelledby={id(`tab-${cat.id}`)}>
         <div className="entries" data-hue={cat.hue} key={cat.id} ref={entries}>
+          {cat.id === 'work' && <Timeline entries={cat.entries} open={open} />}
           {cat.id === 'skills' ? <Skills /> : cat.entries.map((e, i) => <Chapter key={`${cat.id}-${e.title}`} cat={cat} entry={e} index={i} />)}
         </div>
       </div>

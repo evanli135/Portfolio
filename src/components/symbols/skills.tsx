@@ -164,7 +164,7 @@ function Os() {
   );
 }
 
-/** Computer Networks: two hosts on their own floors, joined by a tunnel. */
+/** Databases/Networks: a host and a database on their own floors, joined by a tunnel. */
 function Net() {
   return (
     <g>
@@ -172,43 +172,23 @@ function Net() {
       <Plate at={[16, -9, 0]} w={18} d={18} c="g-dim" />
       <Block at={[-30, -5, 0]} s={[10, 10, 10]} />
       <Tube x0={-20} x1={20} y={0} z={5} r={3} acc />
-      <Block at={[20, -5, 0]} s={[10, 10, 10]} />
+      <Cyl c={[25, 0, 0]} r={5.5} h={11} />
     </g>
   );
 }
 
-// A small network in the vertical plane y = 0: layers along x, units along z.
-const LAYERS: [number, number][] = [[-26, 4], [-9, 5], [8, 5], [25, 3]]; // [x, units]
-const unit = (l: number, i: number): P3 => { const [x, n] = LAYERS[l]; return [x, 0, 14 + (i - (n - 1) / 2) * 6.5]; };
-const HOT = [1, 2, 3, 1]; // one path through the net, lit
-
-function Node({ p, acc }: { p: P3; acc?: boolean }) {
-  const [x, y] = iso(p);
-  return <circle cx={rd(x)} cy={rd(y)} r={acc ? 2.1 : 1.7} className={acc ? 'sk-af' : 'g-face top'} />;
-}
-
-/** A column vector standing at x: one cell per value, an optional lit cell, bracketed. */
-function Vec({ x, n, lit }: { x: number; n: number; lit?: number }) {
-  const cell = (i: number) => { const z = 14 + (i - (n - 1) / 2) * 5 - 2; return [[x, -2, z], [x, 2, z], [x, 2, z + 4], [x, -2, z + 4]] as P3[]; };
-  return <g>{Array.from({ length: n }, (_, i) => <Line key={i} pts={cell(i)} c={i === lit ? 'g-face acc' : 'g-face'} close />)}</g>;
-}
-
-/** Machine Learning: an input vector through two hidden layers to an output vector, one activation path lit. */
-function Ml() {
-  const edges: { a: P3; b: P3; hot: boolean }[] = [];
-  for (let l = 0; l < LAYERS.length - 1; l++)
-    for (let i = 0; i < LAYERS[l][1]; i++)
-      for (let j = 0; j < LAYERS[l + 1][1]; j++) edges.push({ a: unit(l, i), b: unit(l + 1, j), hot: HOT[l] === i && HOT[l + 1] === j });
+/** AI Security: defense in depth. A model core inside two nested sandbox cages on a slab. */
+function Sec() {
   return (
     <g>
-      {LAYERS.map(([x, n], l) => <Line key={`p${l}`} pts={[[x, -5, 14 - n * 3.6], [x, 5, 14 - n * 3.6], [x, 5, 14 + n * 3.6], [x, -5, 14 + n * 3.6]]} c="g-face" close />)}
-      <Vec x={-38} n={4} />
-      {[0, 1, 2, 3].map((i) => <Line key={`in${i}`} pts={[[-37, 0, 14 + (i - 1.5) * 5], unit(0, i)]} c="g-dim" />)}
-      {edges.filter((e) => !e.hot).map((e, k) => <Line key={k} pts={[e.a, e.b]} c="g-dim" />)}
-      {edges.filter((e) => e.hot).map((e, k) => <Line key={`h${k}`} pts={[e.a, e.b]} c="g-acc" />)}
-      {LAYERS.flatMap(([, n], l) => Array.from({ length: n }, (_, i) => <Node key={`${l}-${i}`} p={unit(l, i)} acc={HOT[l] === i} />))}
-      {[0, 1, 2].map((i) => <Line key={`out${i}`} pts={[unit(3, i), [37, 0, 14 + (i - 1) * 5]]} c={i === 1 ? 'g-acc' : 'g-dim'} />)}
-      <Vec x={38} n={3} lit={1} />
+      <Block at={[-26, -26, 0]} s={[52, 52, 2]} />
+      <Plate at={[-20, -20, 2]} w={40} d={40} c="g-dim" />
+      <Frame at={[-20, -20, 2]} s={[40, 40, 26]}>
+        <Plate at={[-12, -12, 2]} w={24} d={24} c="g-dim" />
+        <Frame at={[-12, -12, 2]} s={[24, 24, 17]}>
+          <Block at={[-5.5, -5.5, 2]} s={[11, 11, 10]} acc />
+        </Frame>
+      </Frame>
     </g>
   );
 }
@@ -234,13 +214,13 @@ function Lang() {
 // Each scene's ground center in the 140x100 view and its scale, fitted from its measured bounds so all fill the frame alike.
 const SCENES: Record<DisplayId, [() => React.ReactElement, number, number, number]> = {
   lang: [Lang, 70, 66.3, 1.67], harness: [Harness, 69.9, 51.5, 1.52], os: [Os, 71.1, 62.7, 1.21],
-  net: [Net, 69.9, 54.5, 1.5], ml: [Ml, 69.9, 73.3, 1.51],
+  net: [Net, 69.9, 54.5, 1.5], sec: [Sec, 70, 62.8, 1.16],
 };
 const LABELS: Record<DisplayId, string> = {
   harness: 'An agent core on a guard disc with three tool blocks',
   os: 'A kernel slab with a tower of stack frames and a process jailed in a sandbox cage',
-  net: 'Two hosts joined by a tunnel',
-  ml: 'A neural network from an input vector through hidden layers to an output vector',
+  net: 'A host and a database joined by a tunnel',
+  sec: 'A model core inside two nested sandbox cages on a slab',
   lang: 'Source, IR and binary sheets stacked, each compiling to the one below',
 };
 
