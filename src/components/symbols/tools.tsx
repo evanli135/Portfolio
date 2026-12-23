@@ -3,7 +3,7 @@ import { Block, Cyl, Dot, Frame, Line, Plate, Ring, Tube } from './skills';
 import type { ToolIconId } from '../../skills-data';
 // Official logos: path data from simple-icons (CC0); the marks themselves are trademarks of their owners.
 import {
-  siAnthropic, siC, siCplusplus, siDocker, siGnubash, siLangchain, siModelcontextprotocol, siNvidia, siOpentelemetry,
+  siAnthropic, siC, siCplusplus, siDocker, siGnubash, siLangchain, siModelcontextprotocol, siMongodb, siOpentelemetry,
   siPostgresql, siPydantic, siPython, siQemu, siRedis, siRust, siSqlite, siTypescript, siWireshark,
   type SimpleIcon,
 } from 'simple-icons';
@@ -22,8 +22,6 @@ const HARNESS: Icons = {
   faiss: <><Plate at={[-5, -5, 0]} w={10} d={10} />{[[-3, -3], [-3.5, 2.5], [3, -3.5], [3.5, 3], [-0.5, 3.8]].map(([x, y]) => <Dot key={`${x}${y}`} p={[x, y, 0]} r={0.6} />)}<Ring c={[0.8, 0.3, 0]} r={2.4} cls="g-acc" /><Dot p={[0.8, 0.3, 0]} r={0.75} acc /><Dot p={[2.2, -1, 0]} r={0.6} /><Dot p={[-0.6, 1.6, 0]} r={0.6} /></>,
   // A store whose top holds embeddings, one lit.
   chroma: <><Cyl c={[0, 0, 0]} r={4.5} h={6} />{[[-2, -1.2], [1.6, -1.6], [-0.6, 1.8], [2, 1.4]].map(([x, y], i) => <Dot key={i} p={[x, y, 6]} r={0.6} acc={i === 1} />)}</>,
-  // Memories filed upright, one drawn out.
-  mem0: <>{[-4.5, -1.5, 1.5].map((x) => <Block key={x} at={[x, -4, 0]} s={[1.3, 8, 6]} acc={x === -1.5} />)}</>,
 };
 
 const SEC: Icons = {
@@ -60,8 +58,8 @@ const NET: Icons = {
   acl: <><Line pts={[[-6, 2, 0], [7, 2, 0]]} c="g-dim" /><Block at={[-5, -1, 0]} s={[2, 2, 6]} /><Block at={[-3, -0.5, 4.5]} s={[9, 1, 1]} acc /></>,
   // Protocol layers stacked by hand.
   scapy: <><Block at={[-5, -5, 0]} s={[10, 10, 1.5]} /><Block at={[-4, -4, 2.5]} s={[8, 8, 1.5]} /><Block at={[-3, -3, 5]} s={[6, 6, 1.5]} acc /></>,
-  // Two gateways and the sealed tunnel between them.
-  ipsec: <><Block at={[-6.5, -1.5, 0]} s={[2.5, 3, 5]} /><Tube x0={-4} x1={4} y={0} z={2.5} r={1.4} acc /><Block at={[4, -1.5, 0]} s={[2.5, 3, 5]} /></>,
+  // An instruction entering a protected boundary.
+  injection: <><Block at={[-6.5, -1.5, 0]} s={[2.5, 3, 5]} /><Tube x0={-4} x1={4} y={0} z={2.5} r={1.4} acc /><Block at={[4, -1.5, 0]} s={[2.5, 3, 5]} /></>,
 };
 
 const LANG: Icons = {
@@ -74,7 +72,7 @@ const GLYPHS = { ...HARNESS, ...SEC, ...OS, ...NET, ...LANG } as Record<ToolIcon
 const LOGOS: Partial<Record<ToolIconId, SimpleIcon>> = {
   python: siPython, rust: siRust, c: siC, cpp: siCplusplus, ts: siTypescript,
   mcp: siModelcontextprotocol, anthropic: siAnthropic, pydantic: siPydantic, langchain: siLangchain, otel: siOpentelemetry,
-  nemo: siNvidia,
+  mongo: siMongodb,
   postgres: siPostgresql, sqlite: siSqlite, redis: siRedis, wireshark: siWireshark,
   bash: siGnubash, docker: siDocker, qemu: siQemu,
 };
