@@ -1,12 +1,12 @@
-// Skills tab content: exactly the résumé's skills section (Resume_EL-9, 2026-12-08), one group per line.
+// Skills tab content: exactly the résumé's skills section, one group per line.
 // Rendered by components/Skills.tsx: one small isometric graphic (symbols/skills.tsx) per group, then a square tile per tool (symbols/tools.tsx).
 
 export type DisplayId = 'lang' | 'harness' | 'sec' | 'net' | 'os';
 export type ToolIconId =
   | 'python' | 'rust' | 'c' | 'cpp' | 'ts' | 'sql'
-  | 'mcp' | 'a2a' | 'anthropic' | 'pydantic' | 'langchain' | 'mastra' | 'faiss' | 'chroma' | 'mem0' | 'otel'
-  | 'bedrock' | 'nemo' | 'sast' | 'sandbox' | 'promptfoo' | 'garak'
-  | 'postgres' | 'sqlite' | 'redis' | 'tcpip' | 'dns' | 'wireshark' | 'acl' | 'scapy' | 'ipsec'
+  | 'mcp' | 'a2a' | 'anthropic' | 'pydantic' | 'langchain' | 'mastra' | 'faiss' | 'chroma' | 'otel'
+  | 'bedrock' | 'injection' | 'sast' | 'sandbox' | 'promptfoo' | 'garak'
+  | 'postgres' | 'sqlite' | 'redis' | 'tcpip' | 'dns' | 'wireshark' | 'acl' | 'scapy' | 'mongo'
   | 'asm' | 'bash' | 'docker' | 'valgrind' | 'qemu' | 'cgroups' | 'libfuzzer';
 
 import type { Hue } from './data';
@@ -29,18 +29,18 @@ export const skillGroups: SkillGroup[] = [
   {
     id: 'lang',
     hue: 'cyan',
-    title: 'Programming Languages',
+    title: 'Programming',
     summary: 'Systems code in Rust, C, and C++; product code in Python, TypeScript, and SQL.',
     tools: [tool('Python', 'python'), tool('Rust', 'rust'), tool('C', 'c'), tool('C++', 'cpp'), tool('TypeScript', 'ts'), tool('SQL', 'sql')],
   },
   {
     id: 'harness',
     hue: 'green',
-    title: 'Agent Harness',
+    title: 'Agent Harnessing',
     summary: 'The layer around a model: tools, protocols, memory, retrieval, and traces.',
     tools: [
       tool('MCP', 'mcp'), tool('A2A', 'a2a'), tool('Anthropic SDK', 'anthropic'), tool('Pydantic', 'pydantic'), tool('LangChain', 'langchain'),
-      tool('Mastra', 'mastra'), tool('FAISS', 'faiss'), tool('ChromaDB', 'chroma'), tool('Mem0', 'mem0'), tool('OpenTelemetry', 'otel'),
+      tool('Mastra', 'mastra'), tool('FAISS', 'faiss'), tool('ChromaDB', 'chroma'), tool('OpenTelemetry', 'otel'),
     ],
   },
   {
@@ -49,7 +49,7 @@ export const skillGroups: SkillGroup[] = [
     title: 'AI Security',
     summary: 'Guarding agents at runtime, sandboxing what they run, and red-teaming them.',
     tools: [
-      tool('Bedrock Guardrails', 'bedrock'), tool('NeMo Guardrails', 'nemo'), tool('SAST', 'sast'),
+      tool('Prompt Injection/Jailbreaking', 'injection'), tool('Bedrock Guardrails', 'bedrock'), tool('SAST', 'sast'),
       tool('OpenSandbox', 'sandbox'), tool('Promptfoo', 'promptfoo'), tool('Garak', 'garak'),
     ],
   },
@@ -59,14 +59,14 @@ export const skillGroups: SkillGroup[] = [
     title: 'Databases/Networks',
     summary: 'Where the data sits, and what crosses the wire to reach it.',
     tools: [
-      tool('PostgreSQL', 'postgres'), tool('SQLite', 'sqlite'), tool('Redis', 'redis'), tool('TCP/IP', 'tcpip'), tool('DNS', 'dns'),
-      tool('Wireshark', 'wireshark'), tool('ACLs', 'acl'), tool('Scapy', 'scapy'), tool('IPsec', 'ipsec'),
+      tool('PostgreSQL', 'postgres'), tool('SQLite', 'sqlite'), tool('Redis', 'redis'), tool('MongoDB', 'mongo'), tool('TCP/IP', 'tcpip'), tool('DNS', 'dns'),
+      tool('Wireshark', 'wireshark'), tool('ACLs', 'acl'), tool('Scapy', 'scapy'),
     ],
   },
   {
     id: 'os',
     hue: 'yellow',
-    title: 'Systems Engineering',
+    title: 'Systems',
     summary: 'Debugging and isolating code down to the instruction and the container wall.',
     tools: [
       tool('x86-64 ASM', 'asm'), tool('Bash', 'bash'), tool('Docker', 'docker'), tool('Valgrind', 'valgrind'),
@@ -123,13 +123,12 @@ export const toolInfo: Record<ToolIconId, { about: string; used?: Use[] }> = {
     { ...KHOURY, what: 'Vector search for the agent systems under test' }] }, // TODO(evan): confirm detail
   chroma: { about: 'Open-source embedding database for retrieval.', used: [
     { ...KEYSIGHT, what: "Embedding store for the MCP server's RAG pipelines" }] },
-  mem0: { about: 'A memory layer that gives agents long-term memory across sessions.' },
   otel: { about: 'Vendor-neutral standard for traces, metrics, and logs.', used: [
     { ...VESTMARK, what: 'Agent observability for financial agents' }] },
 
   bedrock: { about: "AWS's configurable safeguards for LLM apps: denied topics, content filters, PII redaction.", used: [
     { ...VESTMARK, what: 'Guardrails policies for financial agents' }] },
-  nemo: { about: "NVIDIA's open-source toolkit for programmable rails around LLM conversations." },
+  injection: { about: 'Prompt injection tricks an agent into following untrusted instructions. Jailbreaking tries to bypass a model’s safeguards.', used: [{ ...KHOURY, what: 'Evaluated defenses against prompt injection on InjecAgent.' }] },
   sast: { about: 'Static application security testing: finding vulnerabilities in source code without running it.', used: [
     { ...KHOURY, what: 'Static analysis in the security research' }] }, // TODO(evan): confirm detail
   sandbox: { about: 'A sandbox platform for running untrusted, AI-generated code in isolated environments.' },
@@ -150,7 +149,7 @@ export const toolInfo: Record<ToolIconId, { about: string; used?: Use[] }> = {
   acl: { about: 'Ordered allow and deny rules on routers, switches, and firewalls.', used: [
     { ...KEYSIGHT, what: 'Engineered ACL tooling control for agents: which tools each agent may call' }] }, // TODO(evan): confirm the clause after the colon
   scapy: { about: 'Python library for crafting, sending, sniffing, and dissecting packets.' },
-  ipsec: { about: 'Encrypts and authenticates traffic at the IP layer, for site-to-site and VPN tunnels.' },
+  mongo: { about: 'A document database that stores records as flexible, JSON-like documents.' },
 
   asm: { about: 'The instruction set of 64-bit Intel and AMD processors, read and written by hand.' },
   bash: { about: 'The standard Unix shell and its scripting language.', used: [
